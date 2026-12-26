@@ -1,6 +1,15 @@
-import sys, cv2, pytesseract
+import os
+import shutil
+import sys
+import cv2
+import pytesseract
 
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+_WIN_TESSERACT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+_tesseract_cmd = os.environ.get("TESSERACT_CMD") or shutil.which("tesseract")
+if not _tesseract_cmd and os.path.exists(_WIN_TESSERACT):
+    _tesseract_cmd = _WIN_TESSERACT
+if _tesseract_cmd:
+    pytesseract.pytesseract.tesseract_cmd = _tesseract_cmd
 
 def extract(g):
     b = cv2.adaptiveThreshold(g, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 31, 15)
