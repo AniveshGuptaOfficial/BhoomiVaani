@@ -4,8 +4,8 @@
 
 A Hindi-first web application built for **Hack Uttar Pradesh 2026** (*Track: AI for Bharat & Vernacular Tech*). BhoomiVaani helps citizens read a UP Khatauni land record photo, verify the extracted fields, hear a plain-Hindi explanation, speak a name-spelling correction in Hindi, and generate a printable formal application under **Section 38 of the UP Revenue Code, 2006**.
 
-> **Live Demo:** *(Add your Render URL here after deploying)*  
-> **Demo Video:** *(Optional — add unlisted YouTube/Loom link here)*
+> **Live Demo:** https://bhoomivaani.onrender.com/  
+> *(Free Render instance — first load after 15 min idle may take ~50–60 s to wake up. Click **"✨ डेमो खतौनी आज़माएँ"** inside the app to test live OCR without uploading a file.)*
 
 ---
 
