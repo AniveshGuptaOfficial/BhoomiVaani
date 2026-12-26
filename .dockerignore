@@ -1,0 +1,10 @@
+.git
+.gitignore
+data/
+backend/venv/
+**/__pycache__/
+*.py[cod]
+.env
+.vscode/
+README.md
+render.yaml
