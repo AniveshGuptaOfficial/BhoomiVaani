@@ -13,3 +13,9 @@ def upload(file: UploadFile = File(...)):
         return extract(image)
     except ValueError as error:
         raise HTTPException(422, str(error))
+
+from fastapi.responses import FileResponse
+
+@app.get("/")
+def home():
+    return FileResponse("index.html")

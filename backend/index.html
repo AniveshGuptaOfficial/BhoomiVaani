@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BhoomiVaani</title>
+<style>
+  body { font-family: sans-serif; max-width: 420px; margin: auto; padding: 16px }
+  input, button { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; font-size: 16px }
+</style>
+<h1>BhoomiVaani</h1>
+<input type="file" id="file" accept="image/*">
+<button id="read">पढ़ें</button>
+<p id="status"></p>
+<label>खातेदार <input id="owner"></label>
+<label>पिता / पति <input id="father"></label>
+<label>खसरा संख्या <input id="khasra"></label>
+<label>क्षेत्रफल (हे.) <input id="area"></label>
+<script>
+const $ = id => document.getElementById(id);
+$("read").onclick = async () => {
+  if (!$("file").files[0]) return $("status").textContent = "पहले फ़ोटो चुनें";
+  const body = new FormData();
+  body.append("file", $("file").files[0]);
+  ["owner", "father", "khasra", "area"].forEach(k => $(k).value = "");
+  $("status").textContent = "पढ़ रहे हैं...";
+  const res = await fetch("/upload", { method: "POST", body });
+  if (!res.ok) return $("status").textContent = "पढ़ नहीं सके। दूसरी फ़ोटो आज़माएँ।";
+  const data = await res.json();
+  for (const k in data) $(k).value = data[k];
+  $("status").textContent = "कृपया जानकारी जाँचें और गलती सुधारें।";
+};
+</script>
