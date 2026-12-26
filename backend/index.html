@@ -26,6 +26,13 @@
 <button id="explain">सही है, समझाएँ</button>
 <p id="explanation"></p>
 <button id="speak" hidden>🔊 सुनें</button>
+<label id="nameLabel">सही नाम <input id="newName"></label>
+<button id="mic">🎤 सही नाम बोलें</button>
+<button id="make">प्रार्थना पत्र बनाएँ</button>
+<div id="letter" contenteditable="true" hidden
+     style="white-space:pre-wrap; background:#fff; padding:14px"></div>
+<button id="print" hidden>प्रिंट / PDF</button>
+<style>@media print { body > *:not(#letter) { display: none !important } }</style>
 <script>
 const $ = id => document.getElementById(id);
 $("read").onclick = async () => {
@@ -69,4 +76,44 @@ $("speak").onclick = () => {
   speech.rate = 0.9;
   speechSynthesis.speak(speech);
 };
+const clearLetter = () => { $("letter").hidden = $("print").hidden = true; };
+["owner", "father", "khasra", "area", "newName"].forEach(id => $(id).addEventListener("input", clearLetter));
+$("file").addEventListener("change", () => { clearLetter(); $("newName").value = ""; });
+$("read").addEventListener("click", clearLetter);
+
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Recognition) $("mic").hidden = true;
+$("mic").onclick = () => {
+  const r = new Recognition();
+  r.lang = "hi-IN";
+  r.onresult = e => { $("newName").value = e.results[0][0].transcript.replace(/[।.]$/, ""); clearLetter(); };
+  r.onerror = () => alert("आवाज़ नहीं पहचान सके। कृपया नाम लिखें।");
+  r.start();
+};
+
+$("make").onclick = () => {
+  const [o, f, k, a, n] = ["owner", "father", "khasra", "area", "newName"].map(id => $(id).value.trim());
+  if (!o || !f || !k || !a || !n) return alert("पहले सभी जानकारी भरें।");
+  $("letter").textContent = `सेवा में,
+श्रीमान तहसीलदार महोदय,
+तहसील ________, जनपद ________
+
+विषय: खतौनी में नाम सुधार हेतु प्रार्थना पत्र (उ.प्र. राजस्व संहिता, 2006 की धारा 38)
+
+महोदय,
+निवेदन है कि ग्राम ________ की खतौनी में खसरा संख्या ${k}, क्षेत्रफल ${a} हेक्टेयर पर खातेदार का नाम "${o}" दर्ज है, जबकि सही नाम "${n}" है। पिता/पति का नाम ${f} है।
+
+अतः अनुरोध है कि जाँच करके अभिलेख में सही नाम दर्ज करने की कृपा करें।
+
+संलग्न: 1. खतौनी की प्रति  2. पहचान पत्र की प्रति  3. अन्य प्रमाण
+
+भवदीय
+हस्ताक्षर: ________
+नाम: ${n}
+पता: ________
+मोबाइल: ________
+दिनांक: ________`;
+  $("letter").hidden = $("print").hidden = false;
+};
+$("print").onclick = () => print();
 </script>
