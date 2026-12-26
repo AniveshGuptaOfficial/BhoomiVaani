@@ -3,8 +3,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BhoomiVaani</title>
 <style>
-  body { font-family: sans-serif; max-width: 420px; margin: auto; padding: 16px }
-  input, button { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; font-size: 16px }
+  body { font-family: "Nirmala UI", sans-serif; max-width: 440px; margin: auto; padding: 16px;
+         background: #f4f8f1; color: #1f2a1f; line-height: 1.6 }
+  h1 { text-align: center; color: #2e6b30; margin: 8px 0 16px }
+  input, button { width: 100%; box-sizing: border-box; padding: 12px; margin: 6px 0;
+                  font: inherit; border-radius: 10px }
+  input { border: 1px solid #b7c9b2; background: #fff; color: inherit }
+  button { border: 0; background: #2e6b30; color: #fff; font-weight: bold; cursor: pointer }
+  button:hover { background: #235325 }
+  [hidden] { display: none }
+  #explanation:not(:empty) { background: #fff; border-left: 5px solid #2e6b30;
+                             border-radius: 10px; padding: 14px }
 </style>
 <h1>BhoomiVaani</h1>
 <input type="file" id="file" accept="image/*">
@@ -14,6 +23,9 @@
 <label>पिता / पति <input id="father"></label>
 <label>खसरा संख्या <input id="khasra"></label>
 <label>क्षेत्रफल (हे.) <input id="area"></label>
+<button id="explain">सही है, समझाएँ</button>
+<p id="explanation"></p>
+<button id="speak" hidden>🔊 सुनें</button>
 <script>
 const $ = id => document.getElementById(id);
 $("read").onclick = async () => {
@@ -27,5 +39,34 @@ $("read").onclick = async () => {
   const data = await res.json();
   for (const k in data) $(k).value = data[k];
   $("status").textContent = "कृपया जानकारी जाँचें और गलती सुधारें।";
+};
+const clearText = () => {
+  $("explanation").textContent = "";
+  $("speak").hidden = true;
+  speechSynthesis.cancel();
+};
+["owner", "father", "khasra", "area"].forEach(id => $(id).oninput = clearText);
+$("read").addEventListener("click", clearText);
+$("file").onchange = clearText;
+
+$("explain").onclick = () => {
+  clearText();
+  const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
+  if (!o || !f || !k || !(Number(a) > 0))
+    return $("explanation").textContent = "पहले सभी जानकारी सही भरें।";
+  $("explanation").textContent =
+    `इस अभिलेख के अनुसार खातेदार ${o} हैं। पिता या पति का नाम ${f} है। ` +
+    `खसरा संख्या ${k}, यानी खेत की पहचान संख्या है। ` +
+    `क्षेत्रफल ${a} हेक्टेयर, यानी लगभग ${Math.round(a * 10000)} वर्ग मीटर है। ` +
+    `यह केवल समझने के लिए है, कानूनी सलाह नहीं।`;
+  $("speak").hidden = false;
+};
+
+$("speak").onclick = () => {
+  speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance($("explanation").textContent);
+  speech.lang = "hi-IN";
+  speech.rate = 0.9;
+  speechSynthesis.speak(speech);
 };
 </script>
