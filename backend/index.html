@@ -1,119 +1,2004 @@
 <!doctype html>
+<html lang="hi">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BhoomiVaani</title>
+<meta name="description" content="BhoomiVaani — Understand UP Khatauni land records in simple Hindi, report name-spelling errors by voice, and draft a Section 38 correction application.">
+<title>BhoomiVaani — भूमिवाणी</title>
 <style>
-  body { font-family: "Nirmala UI", sans-serif; max-width: 440px; margin: auto; padding: 16px;
-         background: #f4f8f1; color: #1f2a1f; line-height: 1.6 }
-  h1 { text-align: center; color: #2e6b30; margin: 8px 0 16px }
-  input, button { width: 100%; box-sizing: border-box; padding: 12px; margin: 6px 0;
-                  font: inherit; border-radius: 10px }
-  input { border: 1px solid #b7c9b2; background: #fff; color: inherit }
-  button { border: 0; background: #2e6b30; color: #fff; font-weight: bold; cursor: pointer }
-  button:hover { background: #235325 }
-  [hidden] { display: none }
-  #explanation:not(:empty) { background: #fff; border-left: 5px solid #2e6b30;
-                             border-radius: 10px; padding: 14px }
+  :root {
+    --bg: #f6f4ec;
+    --surface: #ffffff;
+    --surface-soft: #eef5ee;
+    --surface-warm: #fdf7eb;
+    --text: #1b281e;
+    --text-muted: #526356;
+    --border: #d8e0d6;
+    --primary: #1f5c34;
+    --primary-hover: #174627;
+    --primary-soft: #e3f1e7;
+    --accent: #c47616;
+    --accent-soft: #fdefd8;
+    --danger: #b42318;
+    --danger-soft: #fee4e2;
+    --shadow-sm: 0 1px 2px rgba(20, 42, 26, 0.06), 0 4px 12px rgba(20, 42, 26, 0.05);
+    --shadow-md: 0 6px 24px rgba(20, 42, 26, 0.09);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at top right, rgba(196, 118, 22, 0.08), transparent 36%),
+      radial-gradient(circle at top left, rgba(31, 92, 52, 0.09), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px 48px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), #2e7d47);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(31, 92, 52, 0.25);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.15;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 1.4s ease-in-out infinite;
+  }
+  .status-pill.ready .status-dot {
+    background: #16a34a;
+    animation: none;
+  }
+  .status-pill.error .status-dot {
+    background: var(--danger);
+    animation: none;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 0.45; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .step-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: var(--text-muted);
+    transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .step-tab:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  .step-tab.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .step-tab.done {
+    border-color: #6ab07c;
+    color: var(--text);
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: var(--bg);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .step-tab.active .step-num {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .step-tab.done .step-num {
+    background: #1f7a3f;
+    color: #fff;
+  }
+
+  .step-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* Cards & Sections */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+    animation: card-in 0.28s ease;
+  }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 1.18rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-sub {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  /* Dropzone */
+  .dropzone {
+    position: relative;
+    border: 2px dashed #9cb3a0;
+    border-radius: 14px;
+    padding: 28px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, #fbfcfa, #f2f7f2);
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    cursor: pointer;
+  }
+
+  .dropzone:hover,
+  .dropzone.drag {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    transform: scale(1.005);
+  }
+
+  .dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .drop-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 10px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .drop-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 0 0 4px;
+  }
+
+  .drop-hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1.5px solid transparent;
+    border-radius: 11px;
+    padding: 11px 16px;
+    font: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
+    text-decoration: none;
+  }
+
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(31, 92, 52, 0.22);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+  .btn-amber {
+    background: var(--accent-soft);
+    color: #824906;
+    border-color: #f0c27d;
+  }
+  .btn-amber:hover:not(:disabled) { background: #fbe1b8; }
+
+  .btn-outline {
+    background: var(--surface);
+    color: var(--primary);
+    border-color: #9cb3a0;
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border-color: var(--border);
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+  .btn-ghost:hover:not(:disabled) { background: var(--bg); color: var(--text); }
+
+  /* Preview & Scan Overlay */
+  .preview-box {
+    position: relative;
+    margin-top: 14px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #fff;
+    max-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .preview-box img {
+    display: block;
+    max-width: 100%;
+    max-height: 298px;
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+
+  .scan-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(31, 92, 52, 0.08);
+    display: none;
+    pointer-events: none;
+  }
+
+  .preview-box.scanning .scan-overlay { display: block; }
+
+  .scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #1f8a4c, transparent);
+    box-shadow: 0 0 14px rgba(31, 138, 76, 0.8);
+    animation: scan-move 1.6s ease-in-out infinite;
+  }
+
+  @keyframes scan-move {
+    0% { top: 4%; }
+    50% { top: 92%; }
+    100% { top: 4%; }
+  }
+
+  .preview-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .status-banner {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-banner.info { background: var(--primary-soft); color: var(--primary); border: 1px solid #b5d6be; }
+  .status-banner.warn { background: var(--accent-soft); color: #7e4909; border: 1px solid #f0c27d; }
+  .status-banner.error { background: var(--danger-soft); color: var(--danger); border: 1px solid #f5b9b4; }
+  .status-banner:empty { display: none; }
+
+  /* Two-column form layout */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .thumb-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .thumb-card img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+    cursor: zoom-in;
+  }
+
+  .thumb-caption {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .field-ok {
+    color: #15803d;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"] {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.96rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [contenteditable]:focus-visible {
+    outline: 3px solid rgba(31, 92, 52, 0.28);
+    outline-offset: 2px;
+    border-color: var(--primary);
+  }
+
+  input.filled { border-color: #7ab88c; }
+
+  /* Unit converter strip */
+  .converter {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .metric {
+    background: var(--surface-soft);
+    border: 1px solid #cce0d1;
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  .metric-lbl {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Explanation Card */
+  .explain-box {
+    background: linear-gradient(135deg, #f4faf5, #ffffff);
+    border: 1.5px solid #b5d6be;
+    border-left: 6px solid var(--primary);
+    border-radius: 14px;
+    padding: 18px;
+    font-size: 1.04rem;
+    line-height: 1.8;
+  }
+
+  .term-chip {
+    background: var(--accent-soft);
+    color: #7a4604;
+    border: 0;
+    border-bottom: 2px dashed var(--accent);
+    border-radius: 5px;
+    padding: 0 5px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .term-chip:hover { background: #fbe1b8; }
+
+  .glossary-pop {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--surface-warm);
+    border: 1px solid #ecd1a2;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .audio-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .speed-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    background: #fff;
+    margin-left: auto;
+  }
+
+  .speed-btn {
+    border: 0;
+    background: transparent;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .speed-btn.active { background: var(--primary); color: #fff; }
+
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+    margin-left: 2px;
+  }
+  .eq span {
+    width: 3px;
+    background: currentColor;
+    border-radius: 2px;
+    height: 5px;
+  }
+  .eq.playing span {
+    animation: eq-bounce 0.7s ease-in-out infinite;
+  }
+  .eq.playing span:nth-child(2) { animation-delay: 0.15s; }
+  .eq.playing span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes eq-bounce {
+    0%, 100% { height: 4px; }
+    50% { height: 15px; }
+  }
+
+  /* Glossary Accordion */
+  .glossary-list {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+  }
+
+  details.gloss-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fcfcfb;
+    overflow: hidden;
+  }
+
+  details.gloss-item summary {
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  details.gloss-item summary::after {
+    content: "+";
+    font-size: 1.15rem;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  details.gloss-item[open] summary::after { content: "−"; }
+  details.gloss-item[open] summary { background: var(--surface-soft); }
+
+  details.gloss-item p {
+    margin: 0;
+    padding: 10px 14px 12px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+
+  /* Voice + Diff + Letter */
+  .chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+  }
+
+  .chip.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .chip.soon {
+    opacity: 0.72;
+    border-style: dashed;
+  }
+
+  .voice-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .mic-btn {
+    position: relative;
+    min-height: 46px;
+    white-space: nowrap;
+  }
+
+  .mic-btn.listening {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+    animation: mic-pulse 1.2s ease-out infinite;
+  }
+
+  @keyframes mic-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.45); }
+    70% { box-shadow: 0 0 0 12px rgba(180, 35, 24, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0); }
+  }
+
+  .diff-strip {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.92rem;
+  }
+
+  .diff-old {
+    background: var(--danger-soft);
+    color: var(--danger);
+    padding: 3px 9px;
+    border-radius: 8px;
+    text-decoration: line-through;
+    font-weight: 700;
+  }
+
+  .diff-new {
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+
+  .extra-fields {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fcfcfb;
+  }
+
+  .extra-fields summary {
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: var(--primary);
+  }
+
+  .extra-fields-inner {
+    padding: 4px 14px 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .letter-paper {
+    margin-top: 16px;
+    background: #fffefb;
+    border: 1px solid #d7d0be;
+    border-radius: 12px;
+    padding: 28px 26px;
+    white-space: pre-wrap;
+    font-size: 0.98rem;
+    line-height: 1.85;
+    box-shadow: var(--shadow-md);
+    min-height: 220px;
+  }
+
+  .letter-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 8px 0 0;
+  }
+
+  .disclaimer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 0.83rem;
+    color: #7a4604;
+    background: var(--accent-soft);
+    border: 1px solid #f0c27d;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  .step-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(16px);
+    background: #1b281e;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: var(--shadow-md);
+    z-index: 40;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Zoom Dialog */
+  dialog.lightbox {
+    border: 0;
+    border-radius: 16px;
+    padding: 14px;
+    max-width: min(94vw, 980px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    background: #fff;
+  }
+  dialog.lightbox::backdrop { background: rgba(12, 24, 15, 0.72); }
+  dialog.lightbox img { max-width: 100%; max-height: 78vh; display: block; margin: auto; border-radius: 8px; }
+  .lightbox-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+
+  footer {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 14px 8px 0;
+    line-height: 1.7;
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 720px) {
+    .stepper { grid-template-columns: repeat(2, 1fr); }
+    .split { grid-template-columns: 1fr; }
+    .field-grid { grid-template-columns: 1fr; }
+    .converter { grid-template-columns: repeat(2, 1fr); }
+    .extra-fields-inner { grid-template-columns: 1fr; }
+    .voice-row { grid-template-columns: 1fr; }
+    .speed-group { margin-left: 0; }
+    .letter-paper { padding: 18px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media print {
+    body { background: #fff !important; }
+    .wrap > *:not(#panel-4),
+    #panel-4 > *:not(#letterPaper) {
+      display: none !important;
+    }
+    .wrap { max-width: none; padding: 0; }
+    #panel-4 {
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: block !important;
+    }
+    #letterPaper {
+      display: block !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 16mm 18mm !important;
+      margin: 0 !important;
+      font-size: 13pt !important;
+      line-height: 1.9 !important;
+    }
+  }
 </style>
-<h1>BhoomiVaani</h1>
-<input type="file" id="file" accept="image/*">
-<button id="read">पढ़ें</button>
-<p id="status"></p>
-<label>खातेदार <input id="owner"></label>
-<label>पिता / पति <input id="father"></label>
-<label>खसरा संख्या <input id="khasra"></label>
-<label>क्षेत्रफल (हे.) <input id="area"></label>
-<button id="explain">सही है, समझाएँ</button>
-<p id="explanation"></p>
-<button id="speak" hidden>🔊 सुनें</button>
-<label id="nameLabel">सही नाम <input id="newName"></label>
-<button id="mic">🎤 सही नाम बोलें</button>
-<button id="make">प्रार्थना पत्र बनाएँ</button>
-<div id="letter" contenteditable="true" hidden
-     style="white-space:pre-wrap; background:#fff; padding:14px"></div>
-<button id="print" hidden>प्रिंट / PDF</button>
-<style>@media print { body > *:not(#letter) { display: none !important } }</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20V10"/>
+          <path d="M12 10C12 6 15.5 3.5 20 3.5C20 8 17.5 11.5 12 11.5"/>
+          <path d="M12 13C12 9.5 8.5 7 4 7C4 11.5 6.5 14.5 12 14.5"/>
+          <path d="M5 20h14"/>
+        </svg>
+      </div>
+      <div>
+        <h1>BhoomiVaani <span style="font-weight:500;color:#526356;font-size:1.05rem;">• भूमिवाणी</span></h1>
+        <p id="t-subtitle">अपनी खतौनी समझें, आवाज़ से सुधार बताएँ, प्रार्थना पत्र बनाएँ</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="serverStatus" class="status-pill" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="serverStatusText">सर्वर जाँच रहे हैं…</span>
+      </span>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="lang-btn active" id="langHi">हिन्दी</button>
+        <button type="button" class="lang-btn" id="langEn">English</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Steps">
+    <button type="button" class="step-tab active" data-step="1" id="tab-1">
+      <span class="step-num">1</span>
+      <span class="step-label" id="t-step1">अपलोड</span>
+    </button>
+    <button type="button" class="step-tab" data-step="2" id="tab-2">
+      <span class="step-num">2</span>
+      <span class="step-label" id="t-step2">जाँचें</span>
+    </button>
+    <button type="button" class="step-tab" data-step="3" id="tab-3">
+      <span class="step-num">3</span>
+      <span class="step-label" id="t-step3">समझें</span>
+    </button>
+    <button type="button" class="step-tab" data-step="4" id="tab-4">
+      <span class="step-num">4</span>
+      <span class="step-label" id="t-step4">प्रार्थना पत्र</span>
+    </button>
+  </nav>
+
+  <!-- Step 1: Upload -->
+  <section class="card" id="panel-1">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title" id="t-u-title">1. खतौनी की फ़ोटो अपलोड करें</h2>
+        <p class="card-sub" id="t-u-sub">फ़ोटो डालें या बिना फ़ाइल के तुरंत डेमो खतौनी आज़माएँ।</p>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload Khatauni image">
+      <div class="drop-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <p class="drop-title" id="t-drop-title">खतौनी फ़ोटो यहाँ खींचें या क्लिक करके चुनें</p>
+      <p class="drop-hint" id="t-drop-hint">PNG, JPG या WEBP (अधिकतम 10 MB)</p>
+    </div>
+
+    <div class="upload-actions">
+      <button type="button" class="btn btn-primary" id="read">
+        <span id="t-read-btn">पढ़ें (OCR चलाएँ)</span>
+      </button>
+      <button type="button" class="btn btn-amber" id="tryDemo">
+        <span id="t-demo-btn">✨ डेमो खतौनी आज़माएँ</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="skipManual">
+        <span id="t-manual-btn">हाथ से जानकारी भरें</span>
+      </button>
+    </div>
+
+    <div class="preview-box" id="previewBox" hidden>
+      <img id="previewImg" alt="Uploaded Khatauni preview">
+      <div class="scan-overlay" aria-hidden="true"><div class="scan-line"></div></div>
+    </div>
+    <div class="preview-meta" id="previewMeta" hidden>
+      <span id="fileMeta"></span>
+      <button type="button" class="btn btn-ghost" id="zoomBtn1">🔍 बड़ा करके देखें</button>
+    </div>
+
+    <div id="status" class="status-banner" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- Step 2: Verify -->
+  <section class="card" id="panel-2" hidden>
+    <div class="card-head">
+      <div>
+        <h2 class="card-title" id="t-v-title">2. पढ़ी गई जानकारी जाँचें और सुधारें</h2>
+        <p class="card-sub" id="t-v-sub">OCR से गलती हो सकती है। आगे बढ़ने से पहले हर विवरण मिलान कर लें।</p>
+      </div>
+      <button type="button" class="btn btn-ghost" id="reuploadBtn">← नई फ़ोटो</button>
+    </div>
+
+    <div class="split">
+      <div class="thumb-card" id="thumbWrap" hidden>
+        <img id="thumbImg" alt="Khatauni reference image">
+        <p class="thumb-caption" id="t-zoom-tip">बड़ा देखने के लिए चित्र पर क्लिक करें</p>
+      </div>
+
+      <div id="fieldsCol" style="grid-column: 1 / -1;">
+        <div class="field-grid">
+          <div class="field">
+            <label for="owner"><span id="t-l-owner">खातेदार का नाम</span><span class="field-ok" id="ok-owner" hidden>✓</span></label>
+            <input type="text" id="owner" placeholder="जैसे: मोहन लाल" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="father"><span id="t-l-father">पिता / पति का नाम</span><span class="field-ok" id="ok-father" hidden>✓</span></label>
+            <input type="text" id="father" placeholder="जैसे: राम कुमार" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="khasra"><span id="t-l-khasra">खसरा संख्या</span><span class="field-ok" id="ok-khasra" hidden>✓</span></label>
+            <input type="text" id="khasra" placeholder="जैसे: 841" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="area"><span id="t-l-area">क्षेत्रफल (हेक्टेयर)</span><span class="field-ok" id="ok-area" hidden>✓</span></label>
+            <input type="text" id="area" inputmode="decimal" placeholder="जैसे: 1.0950" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="converter" id="converter" hidden>
+          <div class="metric">
+            <div class="metric-val" id="m-sqm">—</div>
+            <div class="metric-lbl" id="t-m-sqm">वर्ग मीटर (sq. m)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="m-acre">—</div>
+            <div class="metric-lbl" id="t-m-acre">एकड़ (लगभग)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="m-bigha">—</div>
+            <div class="metric-lbl" id="t-m-bigha">बीघा (उ.प्र. लगभग*)</div>
+          </div>
+        </div>
+
+        <div id="verifyMsg" class="status-banner" role="alert"></div>
+
+        <div class="step-nav">
+          <button type="button" class="btn btn-ghost" data-goto="1" id="t-back-1">← वापस</button>
+          <button type="button" class="btn btn-primary" id="explain">
+            <span id="t-explain-btn">सही है, सरल हिंदी में समझाएँ →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3: Explain + Audio + Glossary -->
+  <section class="card" id="panel-3" hidden>
+    <div class="card-head">
+      <div>
+        <h2 class="card-title" id="t-e-title">3. आसान हिंदी में समझें</h2>
+        <p class="card-sub" id="t-e-sub">पीले शब्दों पर क्लिक करके उनका मतलब देखें, या बटन दबाकर सुनें।</p>
+      </div>
+    </div>
+
+    <div class="explain-box" id="explanation" aria-live="polite"></div>
+
+    <div class="glossary-pop" id="glossaryPop" hidden>
+      <div>
+        <strong id="glossPopTitle"></strong>
+        <div id="glossPopBody"></div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="closeGloss" aria-label="Close definition">✕</button>
+    </div>
+
+    <div class="audio-bar">
+      <button type="button" class="btn btn-primary" id="speak">
+        <span id="t-speak-btn">🔊 सुनें</span>
+        <span class="eq" id="eqBars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <button type="button" class="btn btn-outline" id="stopSpeak" hidden>
+        <span id="t-stop-btn">⏹ रोकें</span>
+      </button>
+      <div class="speed-group" role="group" aria-label="Speech speed">
+        <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
+        <button type="button" class="speed-btn active" data-rate="0.95">1x</button>
+        <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
+      </div>
+    </div>
+
+    <span class="disclaimer" id="t-disclaimer">⚠ यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।</span>
+
+    <details class="glossary-list" style="margin-top:16px;">
+      <summary style="cursor:pointer;font-weight:700;color:#1f5c34;padding:8px 2px;" id="t-gloss-toggle">📚 मुख्य राजस्व शब्दों की शब्दावली (Glossary)</summary>
+      <div id="glossaryAccordion" class="glossary-list"></div>
+    </details>
+
+    <div class="step-nav">
+      <button type="button" class="btn btn-ghost" data-goto="2" id="t-back-2">← जानकारी बदलें</button>
+      <button type="button" class="btn btn-primary" data-goto="4" id="t-to-letter">गलती मिली? सुधार प्रार्थना पत्र बनाएँ →</button>
+    </div>
+  </section>
+
+  <!-- Step 4: Voice Correction & Application -->
+  <section class="card" id="panel-4" hidden>
+    <div class="card-head">
+      <div>
+        <h2 class="card-title" id="t-l-title">4. नाम सुधार प्रार्थना पत्र बनाएँ</h2>
+        <p class="card-sub" id="t-l-sub">सही नाम बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 के अंतर्गत प्रारूप तुरंत तैयार होगा।</p>
+      </div>
+    </div>
+
+    <div class="chips" role="list">
+      <span class="chip active" role="listitem" id="t-chip-name">✓ नाम की वर्तनी सुधार</span>
+      <span class="chip soon" role="listitem" id="t-chip-soon1">पिता/पति नाम (जल्द)</span>
+      <span class="chip soon" role="listitem" id="t-chip-soon2">क्षेत्रफल सुधार (जल्द)</span>
+    </div>
+
+    <div class="voice-row">
+      <div class="field">
+        <label for="newName" id="t-l-newname">सही नाम (जैसा आधार / पहचान पत्र में है)</label>
+        <input type="text" id="newName" placeholder="जैसे: मोहनलाल" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-outline mic-btn" id="mic">
+        <span id="t-mic-btn">🎤 बोलकर भरें</span>
+      </button>
+    </div>
+
+    <div id="voiceStatus" class="status-banner" role="status" aria-live="polite"></div>
+
+    <div class="diff-strip" id="diffStrip" hidden>
+      <strong id="t-diff-lbl">बदलाव:</strong>
+      <span class="diff-old" id="diffOld"></span>
+      <span aria-hidden="true">→</span>
+      <span class="diff-new" id="diffNew"></span>
+      <button type="button" class="btn btn-ghost" id="suggestFix" hidden></button>
+    </div>
+    <div id="nameWarn" class="status-banner warn" hidden></div>
+
+    <details class="extra-fields" id="extraDetails">
+      <summary id="t-extra-toggle">➕ वैकल्पिक विवरण भरें (ग्राम, तहसील, जनपद, पता, मोबाइल) — ताकि प्रिंट में खाली जगह न रहे</summary>
+      <div class="extra-fields-inner">
+        <div class="field">
+          <label for="village" id="t-l-village">ग्राम (Village)</label>
+          <input type="text" id="village" placeholder="उदाहरणगंज">
+        </div>
+        <div class="field">
+          <label for="tehsil" id="t-l-tehsil">तहसील (Tehsil)</label>
+          <input type="text" id="tehsil" placeholder="सदर">
+        </div>
+        <div class="field">
+          <label for="district" id="t-l-district">जनपद (District)</label>
+          <input type="text" id="district" placeholder="कानपुर नगर">
+        </div>
+        <div class="field">
+          <label for="address" id="t-l-address">पता (Address)</label>
+          <input type="text" id="address" placeholder="ग्राम / मोहल्ला">
+        </div>
+        <div class="field">
+          <label for="mobile" id="t-l-mobile">मोबाइल नंबर</label>
+          <input type="tel" id="mobile" placeholder="10 अंकों का नंबर">
+        </div>
+        <div class="field">
+          <label for="letterDate" id="t-l-date">दिनांक (Date)</label>
+          <input type="text" id="letterDate">
+        </div>
+      </div>
+    </details>
+
+    <div class="upload-actions">
+      <button type="button" class="btn btn-primary" id="make">
+        <span id="t-make-btn">📄 प्रार्थना पत्र तैयार करें</span>
+      </button>
+      <button type="button" class="btn btn-outline" id="copyLetter" hidden>
+        <span id="t-copy-btn">📋 कॉपी करें</span>
+      </button>
+      <button type="button" class="btn btn-outline" id="downloadLetter" hidden>
+        <span id="t-dl-btn">⬇ डाउनलोड (.txt)</span>
+      </button>
+      <button type="button" class="btn btn-amber" id="print" hidden>
+        <span id="t-print-btn">🖨 प्रिंट / PDF</span>
+      </button>
+    </div>
+
+    <div id="letterPaper" class="letter-paper" contenteditable="true" hidden aria-label="Editable application draft"></div>
+    <p id="letterHint" class="letter-hint" hidden>आप सीधे इस पत्र पर क्लिक करके कोई भी पंक्ति बदल सकते हैं। जमा करने से पहले स्थानीय तहसील कार्यालय में प्रक्रिया की पुष्टि कर लें।</p>
+
+    <div class="step-nav">
+      <button type="button" class="btn btn-ghost" data-goto="3" id="t-back-3">← व्याख्या पर वापस</button>
+      <button type="button" class="btn btn-ghost" id="resetAll">↺ नई शुरुआत करें</button>
+    </div>
+  </section>
+
+  <footer>
+    <div>BhoomiVaani • Built for Hack UP 2026</div>
+    <div id="t-footer-note">आपके कागज़ात हमारे सर्वर पर सेव नहीं होते। जमा करने से पहले तहसील कार्यालय में पुष्टि कर लें।</div>
+  </footer>
+</div>
+
+<dialog class="lightbox" id="lightbox">
+  <div class="lightbox-head">
+    <strong id="t-lightbox-title">खतौनी पूर्वावलोकन</strong>
+    <button type="button" class="btn btn-ghost" id="closeLightbox">✕ बंद करें</button>
+  </div>
+  <img id="lightboxImg" alt="Zoomed Khatauni preview">
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 const $ = id => document.getElementById(id);
-$("read").onclick = async () => {
-  if (!$("file").files[0]) return $("status").textContent = "पहले फ़ोटो चुनें";
+
+const GLOSSARY = {
+  khatauni: {
+    title: "खतौनी (Khatauni)",
+    hi: "यह सरकारी अभिलेख बताता है कि किसी ग्राम में ज़मीन का खातेदार (मालिक/पट्टेदार) कौन है और उसके पास कुल कितनी ज़मीन है।",
+    en: "Official land record showing who holds rights to a plot in a village and how much area they hold."
+  },
+  owner: {
+    title: "खातेदार (Khatedar)",
+    hi: "जिस व्यक्ति का नाम खतौनी में ज़मीन के धारक या हिस्सेदार के रूप में दर्ज है।",
+    en: "The registered landholder whose name is entered in the Khatauni record."
+  },
+  khasra: {
+    title: "खसरा संख्या (Khasra No.)",
+    hi: "नक्शे पर हर खेत/भूखंड को दी गई अनूठी पहचान संख्या। इसी से ज़मीन का स्थान पहचाना जाता है।",
+    en: "Unique plot number assigned to a specific parcel of land on the village map."
+  },
+  hectare: {
+    title: "हेक्टेयर (Hectare)",
+    hi: "ज़मीन नापने की सरकारी इकाई। 1 हेक्टेयर = 10,000 वर्ग मीटर (लगभग 2.47 एकड़)। बीघा ज़िले के अनुसार थोड़ा अलग हो सकता है।",
+    en: "Standard metric unit of land area: 1 hectare = 10,000 sq. m (~2.47 acres). Bigha size varies locally in UP."
+  },
+  sec38: {
+    title: "धारा 38 (उ.प्र. राजस्व संहिता, 2006)",
+    hi: "खतौनी या नक्शे में हुई त्रुटि/नाम की गलती के सुधार के लिए तहसीलदार को आवेदन करने की कानूनी प्रक्रिया।",
+    en: "Legal provision in the UP Revenue Code, 2006 to apply for correction of errors in revenue records."
+  },
+  khata: {
+    title: "खाता संख्या (Khata No.)",
+    hi: "एक ही खातेदार या परिवार की ज़मीनों को एक समूह में दर्शाने वाली संख्या।",
+    en: "Account number grouping plots held together by an owner or family."
+  }
+};
+
+const I18N = {
+  hi: {
+    subtitle: "अपनी खतौनी समझें, आवाज़ से सुधार बताएँ, प्रार्थना पत्र बनाएँ",
+    step1: "अपलोड", step2: "जाँचें", step3: "समझें", step4: "प्रार्थना पत्र",
+    uTitle: "1. खतौनी की फ़ोटो अपलोड करें",
+    uSub: "फ़ोटो डालें या बिना फ़ाइल के तुरंत डेमो खतौनी आज़माएँ।",
+    dropTitle: "खतौनी फ़ोटो यहाँ खींचें या क्लिक करके चुनें",
+    dropHint: "PNG, JPG या WEBP (अधिकतम 10 MB)",
+    readBtn: "पढ़ें (OCR चलाएँ)",
+    demoBtn: "✨ डेमो खतौनी आज़माएँ",
+    manualBtn: "हाथ से जानकारी भरें",
+    vTitle: "2. पढ़ी गई जानकारी जाँचें और सुधारें",
+    vSub: "OCR से गलती हो सकती है। आगे बढ़ने से पहले हर विवरण मिलान कर लें।",
+    zoomTip: "बड़ा देखने के लिए चित्र पर क्लिक करें",
+    lOwner: "खातेदार का नाम", lFather: "पिता / पति का नाम",
+    lKhasra: "खसरा संख्या", lArea: "क्षेत्रफल (हेक्टेयर)",
+    mSqm: "वर्ग मीटर (sq. m)", mAcre: "एकड़ (लगभग)", mBigha: "बीघा (उ.प्र. लगभग*)",
+    back1: "← वापस", explainBtn: "सही है, सरल हिंदी में समझाएँ →",
+    eTitle: "3. आसान हिंदी में समझें",
+    eSub: "पीले शब्दों पर क्लिक करके उनका मतलब देखें, या बटन दबाकर सुनें।",
+    speakBtn: "🔊 सुनें", stopBtn: "⏹ रोकें",
+    disclaimer: "⚠ यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।",
+    glossToggle: "📚 मुख्य राजस्व शब्दों की शब्दावली (Glossary)",
+    back2: "← जानकारी बदलें", toLetter: "गलती मिली? सुधार प्रार्थना पत्र बनाएँ →",
+    lTitle: "4. नाम सुधार प्रार्थना पत्र बनाएँ",
+    lSub: "सही नाम बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 के अंतर्गत प्रारूप तुरंत तैयार होगा।",
+    chipName: "✓ नाम की वर्तनी सुधार", chipSoon1: "पिता/पति नाम (जल्द)", chipSoon2: "क्षेत्रफल सुधार (जल्द)",
+    lNewname: "सही नाम (जैसा आधार / पहचान पत्र में है)",
+    micBtn: "🎤 बोलकर भरें", listening: "सुन रहे हैं… बोलें",
+    diffLbl: "बदलाव:",
+    extraToggle: "➕ वैकल्पिक विवरण भरें (ग्राम, तहसील, जनपद, पता, मोबाइल) — ताकि प्रिंट में खाली जगह न रहे",
+    makeBtn: "📄 प्रार्थना पत्र तैयार करें", copyBtn: "📋 कॉपी करें",
+    dlBtn: "⬇ डाउनलोड (.txt)", printBtn: "🖨 प्रिंट / PDF",
+    back3: "← व्याख्या पर वापस",
+    footer: "आपके कागज़ात हमारे सर्वर पर सेव नहीं होते। जमा करने से पहले तहसील कार्यालय में पुष्टि कर लें।",
+    ready: "OCR सर्वर तैयार है", waking: "सर्वर जाग रहा है…", offline: "सर्वर से संपर्क नहीं"
+  },
+  en: {
+    subtitle: "Understand your Khatauni, speak a correction, draft a formal application",
+    step1: "Upload", step2: "Verify", step3: "Explain", step4: "Draft Letter",
+    uTitle: "1. Upload a Khatauni Photo",
+    uSub: "Drop a scan or click the demo button to test live OCR without any file.",
+    dropTitle: "Drag & drop Khatauni image here, or click to browse",
+    dropHint: "PNG, JPG or WEBP (max 10 MB)",
+    readBtn: "Read Record (Run OCR)",
+    demoBtn: "✨ Try Demo Khatauni",
+    manualBtn: "Enter details manually",
+    vTitle: "2. Review & Correct Extracted Fields",
+    vSub: "OCR can make mistakes. Confirm every field before moving ahead.",
+    zoomTip: "Click image to zoom in",
+    lOwner: "Owner Name (खातेदार)", lFather: "Father / Husband Name",
+    lKhasra: "Khasra / Plot No.", lArea: "Area (Hectares)",
+    mSqm: "Square Meters (sq. m)", mAcre: "Acres (approx.)", mBigha: "UP Bigha (approx.*)",
+    back1: "← Back", explainBtn: "Looks right, explain in simple Hindi →",
+    eTitle: "3. Plain-Hindi Explanation",
+    eSub: "Tap highlighted terms for meanings, or play audio narration.",
+    speakBtn: "🔊 Listen", stopBtn: "⏹ Stop",
+    disclaimer: "⚠ Informational aid only — not legal advice.",
+    glossToggle: "📚 Key Revenue Terms Glossary",
+    back2: "← Edit details", toLetter: "Found an error? Draft correction letter →",
+    lTitle: "4. Draft Name-Correction Application",
+    lSub: "Speak or type the correct spelling — generates a Section 38 UP Revenue Code draft in Hindi.",
+    chipName: "✓ Name spelling correction", chipSoon1: "Father/husband name (soon)", chipSoon2: "Area correction (soon)",
+    lNewname: "Correct Name (as on ID proof)",
+    micBtn: "🎤 Speak Name", listening: "Listening… speak now",
+    diffLbl: "Change:",
+    extraToggle: "➕ Optional details (village, tehsil, district, address, mobile) to fill blanks",
+    makeBtn: "📄 Generate Application", copyBtn: "📋 Copy",
+    dlBtn: "⬇ Download (.txt)", printBtn: "🖨 Print / PDF",
+    back3: "← Back to explanation",
+    footer: "Your documents aren't saved on our server. Please confirm details at your local tehsil before submitting.",
+    ready: "OCR server ready", waking: "Waking up server…", offline: "Server unreachable"
+  }
+};
+
+let lang = "hi";
+let currentStep = 1;
+let speechRate = 0.95;
+let selectedFile = null;
+let previewUrl = null;
+let serverState = "checking";
+
+const maxDone = { 1: false, 2: false, 3: false, 4: false };
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 2300);
+}
+
+function setStatus(id, kind, text) {
+  const el = $(id);
+  el.className = "status-banner" + (kind ? " " + kind : "");
+  el.textContent = text;
+}
+
+function goStep(step) {
+  currentStep = step;
+  for (let i = 1; i <= 4; i++) {
+    $("panel-" + i).hidden = i !== step;
+    const tab = $("tab-" + i);
+    tab.classList.toggle("active", i === step);
+    tab.classList.toggle("done", maxDone[i] && i !== step);
+    tab.querySelector(".step-num").textContent = maxDone[i] && i !== step ? "✓" : String(i);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".step-tab").forEach(tab => {
+  tab.onclick = () => {
+    const s = Number(tab.dataset.step);
+    if (s === 3 && !ensureFieldsValid(false)) return goStep(2);
+    goStep(s);
+    if (s === 3) renderExplanation();
+  };
+});
+
+document.querySelectorAll("[data-goto]").forEach(btn => {
+  btn.onclick = () => goStep(Number(btn.dataset.goto));
+});
+
+function applyLang(next) {
+  lang = next;
+  $("langHi").classList.toggle("active", lang === "hi");
+  $("langEn").classList.toggle("active", lang === "en");
+  const t = I18N[lang];
+  const map = {
+    "t-subtitle": t.subtitle,
+    "t-step1": t.step1, "t-step2": t.step2, "t-step3": t.step3, "t-step4": t.step4,
+    "t-u-title": t.uTitle, "t-u-sub": t.uSub,
+    "t-drop-title": t.dropTitle, "t-drop-hint": t.dropHint,
+    "t-read-btn": t.readBtn, "t-demo-btn": t.demoBtn, "t-manual-btn": t.manualBtn,
+    "t-v-title": t.vTitle, "t-v-sub": t.vSub, "t-zoom-tip": t.zoomTip,
+    "t-l-owner": t.lOwner, "t-l-father": t.lFather, "t-l-khasra": t.lKhasra, "t-l-area": t.lArea,
+    "t-m-sqm": t.mSqm, "t-m-acre": t.mAcre, "t-m-bigha": t.mBigha,
+    "t-back-1": t.back1, "t-explain-btn": t.explainBtn,
+    "t-e-title": t.eTitle, "t-e-sub": t.eSub,
+    "t-speak-btn": t.speakBtn, "t-stop-btn": t.stopBtn,
+    "t-disclaimer": t.disclaimer, "t-gloss-toggle": t.glossToggle,
+    "t-back-2": t.back2, "t-to-letter": t.toLetter,
+    "t-l-title": t.lTitle, "t-l-sub": t.lSub,
+    "t-chip-name": t.chipName, "t-chip-soon1": t.chipSoon1, "t-chip-soon2": t.chipSoon2,
+    "t-l-newname": t.lNewname, "t-mic-btn": t.micBtn,
+    "t-diff-lbl": t.diffLbl, "t-extra-toggle": t.extraToggle,
+    "t-make-btn": t.makeBtn, "t-copy-btn": t.copyBtn, "t-dl-btn": t.dlBtn, "t-print-btn": t.printBtn,
+    "t-back-3": t.back3, "t-footer-note": t.footer
+  };
+  for (const id in map) $(id).textContent = map[id];
+  updateServerBadge(serverState);
+  renderGlossaryAccordion();
+}
+
+$("langHi").onclick = () => applyLang("hi");
+$("langEn").onclick = () => applyLang("en");
+
+function updateServerBadge(state) {
+  serverState = state;
+  const pill = $("serverStatus");
+  pill.classList.remove("ready", "error");
+  if (state === "ready") {
+    pill.classList.add("ready");
+    $("serverStatusText").textContent = I18N[lang].ready;
+  } else if (state === "error") {
+    pill.classList.add("error");
+    $("serverStatusText").textContent = I18N[lang].offline;
+  } else {
+    $("serverStatusText").textContent = I18N[lang].waking;
+  }
+}
+
+async function pingHealth() {
+  try {
+    const res = await fetch("/health");
+    if (res.ok) {
+      const data = await res.json();
+      updateServerBadge(data.tesseract_langs?.includes("hin") ? "ready" : "error");
+    } else {
+      updateServerBadge("error");
+    }
+  } catch {
+    updateServerBadge("error");
+  }
+}
+
+function renderGlossaryAccordion() {
+  const container = $("glossaryAccordion");
+  container.replaceChildren();
+  Object.values(GLOSSARY).forEach(entry => {
+    const d = document.createElement("details");
+    d.className = "gloss-item";
+    const s = document.createElement("summary");
+    s.textContent = entry.title;
+    const p = document.createElement("p");
+    p.textContent = lang === "hi" ? entry.hi : `${entry.en} (${entry.hi})`;
+    d.append(s, p);
+    container.append(d);
+  });
+}
+
+// File selection & drag-and-drop
+function setPreview(file, label) {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(file);
+  selectedFile = file;
+  $("previewImg").src = previewUrl;
+  $("thumbImg").src = previewUrl;
+  $("lightboxImg").src = previewUrl;
+  $("previewBox").hidden = false;
+  $("previewMeta").hidden = false;
+  $("thumbWrap").hidden = false;
+  $("fieldsCol").style.gridColumn = "";
+  const kb = Math.max(1, Math.round(file.size / 1024));
+  $("fileMeta").textContent = `${label || file.name} • ${kb} KB`;
+  setStatus("status", "", "");
+}
+
+$("file").onchange = () => {
+  const f = $("file").files[0];
+  if (f) setPreview(f);
+};
+
+const dz = $("dropzone");
+["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault();
+  dz.classList.add("drag");
+}));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault();
+  dz.classList.remove("drag");
+}));
+dz.addEventListener("drop", e => {
+  const f = e.dataTransfer?.files?.[0];
+  if (!f) return;
+  if (!f.type.startsWith("image/")) {
+    return setStatus("status", "error", "कृपया केवल PNG, JPG या WEBP इमेज चुनें।");
+  }
+  setPreview(f);
+});
+
+// Lightbox zoom
+const openZoom = () => { if (previewUrl) $("lightbox").showModal(); };
+$("zoomBtn1").onclick = openZoom;
+$("previewImg").onclick = openZoom;
+$("thumbImg").onclick = openZoom;
+$("closeLightbox").onclick = () => $("lightbox").close();
+$("lightbox").addEventListener("click", e => {
+  if (e.target === $("lightbox")) $("lightbox").close();
+});
+
+// Synthetic demo Khatauni generator (runs through real server OCR!)
+function generateDemoKhatauni() {
+  return new Promise(resolve => {
+    const c = document.createElement("canvas");
+    c.width = 1120;
+    c.height = 460;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "center";
+    ctx.font = 'bold 34px "Nirmala UI", "Noto Sans Devanagari", sans-serif';
+    ctx.fillText("खतौनी (अभ्यास हेतु काल्पनिक अभिलेख)", c.width / 2, 58);
+
+    ctx.textAlign = "left";
+    ctx.font = '24px "Nirmala UI", "Noto Sans Devanagari", sans-serif';
+    ctx.fillText("ग्राम: उदाहरणगंज     तहसील: काल्पनिक तहसील     जनपद: काल्पनिक जनपद", 60, 108);
+    ctx.fillText("खाता संख्या: 00971", 60, 144);
+
+    // 2-row x 4-column table matching extract.py cell filters
+    const x0 = 60, y0 = 172, rowH = 88;
+    const colW = [290, 290, 210, 210];
+    const totalW = colW.reduce((a, b) => a + b, 0);
+
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x0, y0, totalW, rowH * 2);
+
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + rowH);
+    ctx.lineTo(x0 + totalW, y0 + rowH);
+    let cx = x0;
+    for (let i = 0; i < colW.length - 1; i++) {
+      cx += colW[i];
+      ctx.moveTo(cx, y0);
+      ctx.lineTo(cx, y0 + rowH * 2);
+    }
+    ctx.stroke();
+
+    const headers = ["खातेदार का नाम", "पिता / पति का नाम", "खसरा संख्या", "क्षेत्रफल (हे.)"];
+    const values = ["मोहन लाल", "राम कुमार", "841", "1.0950"];
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    cx = x0;
+    for (let i = 0; i < 4; i++) {
+      ctx.font = 'bold 24px "Nirmala UI", "Noto Sans Devanagari", sans-serif';
+      ctx.fillText(headers[i], cx + colW[i] / 2, y0 + rowH / 2);
+      ctx.font = i >= 2 ? '30px Arial, sans-serif' : '28px "Nirmala UI", "Noto Sans Devanagari", sans-serif';
+      ctx.fillText(values[i], cx + colW[i] / 2, y0 + rowH + rowH / 2);
+      cx += colW[i];
+    }
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '20px "Nirmala UI", "Noto Sans Devanagari", sans-serif';
+    ctx.fillStyle = "#444444";
+    ctx.fillText("यह असली सरकारी अभिलेख नहीं है। (Demo Sample)", 60, 420);
+
+    c.toBlob(blob => {
+      resolve(new File([blob], "demo_khatauni.png", { type: "image/png" }));
+    }, "image/png");
+  });
+}
+
+async function runUpload() {
+  if (!selectedFile) {
+    setStatus("status", "warn", lang === "hi" ? "पहले खतौनी की फ़ोटो चुनें या 'डेमो खतौनी आज़माएँ' दबाएँ।" : "Please pick a Khatauni image or click 'Try Demo Khatauni'.");
+    return;
+  }
   const body = new FormData();
-  body.append("file", $("file").files[0]);
-  ["owner", "father", "khasra", "area"].forEach(k => $(k).value = "");
-  $("status").textContent = "पढ़ रहे हैं...";
-  const res = await fetch("/upload", { method: "POST", body });
-  if (!res.ok) return $("status").textContent = "पढ़ नहीं सके। दूसरी फ़ोटो आज़माएँ।";
-  const data = await res.json();
-  for (const k in data) $(k).value = data[k];
-  $("status").textContent = "कृपया जानकारी जाँचें और गलती सुधारें।";
+  body.append("file", selectedFile);
+
+  $("read").disabled = true;
+  $("tryDemo").disabled = true;
+  $("previewBox").classList.add("scanning");
+  setStatus("status", "info", lang === "hi" ? "OpenCV + Tesseract से खतौनी पढ़ रहे हैं… (पहली बार में कुछ सेकंड लग सकते हैं)" : "Reading table cells with OpenCV + Tesseract…");
+
+  try {
+    const res = await fetch("/upload", { method: "POST", body });
+    if (!res.ok) {
+      let msg = lang === "hi" ? "फ़ोटो से 4 कॉलम की तालिका नहीं पढ़ सके। साफ़ फ़ोटो आज़माएँ या हाथ से जानकारी भरें।" : "Could not detect the 4-column table. Try a clearer image or enter details manually.";
+      if (res.status === 413) msg = "फ़ाइल 10 MB से बड़ी है।";
+      setStatus("status", "error", msg);
+      return;
+    }
+    const data = await res.json();
+    ["owner", "father", "khasra", "area"].forEach(k => $(k).value = data[k] || "");
+    updateFieldIndicators();
+    updateConverter();
+    maxDone[1] = true;
+    setStatus("status", "info", lang === "hi" ? "सफलतापूर्वक पढ़ा गया! कृपया हर जानकारी की जाँच करें।" : "Read complete! Please verify each field.");
+    showToast(lang === "hi" ? "खतौनी पढ़ी गई ✓" : "Khatauni extracted ✓");
+    goStep(2);
+  } catch {
+    setStatus("status", "error", lang === "hi" ? "सर्वर से संपर्क नहीं हो पाया। कुछ सेकंड बाद दोबारा प्रयास करें।" : "Could not reach server. Please retry in a few seconds.");
+  } finally {
+    $("read").disabled = false;
+    $("tryDemo").disabled = false;
+    $("previewBox").classList.remove("scanning");
+  }
+}
+
+$("read").onclick = runUpload;
+$("tryDemo").onclick = async () => {
+  const demoFile = await generateDemoKhatauni();
+  setPreview(demoFile, "demo_khatauni.png (काल्पनिक नमूना)");
+  await runUpload();
 };
-const clearText = () => {
-  $("explanation").textContent = "";
-  $("speak").hidden = true;
-  speechSynthesis.cancel();
+
+$("skipManual").onclick = () => {
+  if (!previewUrl) {
+    $("thumbWrap").hidden = true;
+    $("fieldsCol").style.gridColumn = "1 / -1";
+  }
+  maxDone[1] = true;
+  goStep(2);
 };
-["owner", "father", "khasra", "area"].forEach(id => $(id).oninput = clearText);
-$("read").addEventListener("click", clearText);
-$("file").onchange = clearText;
+
+$("reuploadBtn").onclick = () => goStep(1);
+
+// Field validation & live unit converter
+function updateFieldIndicators() {
+  ["owner", "father", "khasra", "area"].forEach(id => {
+    const val = $(id).value.trim();
+    const ok = id === "area" ? Number(val) > 0 : val.length > 0;
+    $(id).classList.toggle("filled", ok);
+    $("ok-" + id).hidden = !ok;
+  });
+}
+
+function updateConverter() {
+  const a = Number($("area").value.trim());
+  const show = Number.isFinite(a) && a > 0;
+  $("converter").hidden = !show;
+  if (!show) return;
+  $("m-sqm").textContent = Math.round(a * 10000).toLocaleString("en-IN");
+  $("m-acre").textContent = (a * 2.47105).toFixed(2);
+  $("m-bigha").textContent = (a / 0.2529).toFixed(2);
+}
+
+["owner", "father", "khasra", "area"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    updateFieldIndicators();
+    if (id === "area") updateConverter();
+    updateDiff();
+    stopAudio();
+    invalidateLetter();
+  });
+});
+
+function ensureFieldsValid(showMsg = true) {
+  const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
+  if (!o || !f || !k || !(Number(a) > 0)) {
+    if (showMsg) setStatus("verifyMsg", "warn", lang === "hi" ? "कृपया चारों जानकारी (खातेदार, पिता/पति, खसरा संख्या और सही क्षेत्रफल) भरें।" : "Please fill all four fields with a valid positive area.");
+    return false;
+  }
+  setStatus("verifyMsg", "", "");
+  return true;
+}
+
+// Explanation with clickable verified glossary terms
+function addText(parent, str) { parent.append(document.createTextNode(str)); }
+function addTerm(parent, key, label) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "term-chip";
+  b.textContent = label;
+  b.onclick = () => {
+    const g = GLOSSARY[key];
+    $("glossPopTitle").textContent = g.title;
+    $("glossPopBody").textContent = lang === "hi" ? g.hi : `${g.en} — ${g.hi}`;
+    $("glossaryPop").hidden = false;
+  };
+  parent.append(b);
+}
+
+let plainExplanationText = "";
+
+function renderExplanation() {
+  const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
+  const sqm = Math.round(Number(a) * 10000).toLocaleString("en-IN");
+  const acres = (Number(a) * 2.47105).toFixed(2);
+
+  const box = $("explanation");
+  box.replaceChildren();
+  addText(box, "इस ");
+  addTerm(box, "khatauni", "खतौनी");
+  addText(box, " के अनुसार ");
+  addTerm(box, "owner", "खातेदार");
+  addText(box, ` ${o} हैं। पिता या पति का नाम ${f} दर्ज है। `);
+  addTerm(box, "khasra", "खसरा संख्या");
+  addText(box, ` ${k} है (यह खेत की पहचान संख्या है)। ज़मीन का क्षेत्रफल ${a} `);
+  addTerm(box, "hectare", "हेक्टेयर");
+  addText(box, `, यानी लगभग ${sqm} वर्ग मीटर (करीब ${acres} एकड़) है। अगर नाम या वर्तनी में कोई गलती हो तो आप `);
+  addTerm(box, "sec38", "धारा 38");
+  addText(box, " के अंतर्गत सुधार के लिए प्रार्थना पत्र बना सकते हैं।");
+
+  plainExplanationText =
+    `इस खतौनी के अनुसार खातेदार ${o} हैं। पिता या पति का नाम ${f} दर्ज है। ` +
+    `खसरा संख्या ${k} है, यानी खेत की पहचान संख्या। ` +
+    `ज़मीन का क्षेत्रफल ${a} हेक्टेयर, यानी लगभग ${Math.round(Number(a) * 10000)} वर्ग मीटर है। ` +
+    `यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।`;
+  maxDone[2] = true;
+  maxDone[3] = true;
+}
 
 $("explain").onclick = () => {
-  clearText();
-  const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
-  if (!o || !f || !k || !(Number(a) > 0))
-    return $("explanation").textContent = "पहले सभी जानकारी सही भरें।";
-  $("explanation").textContent =
-    `इस अभिलेख के अनुसार खातेदार ${o} हैं। पिता या पति का नाम ${f} है। ` +
-    `खसरा संख्या ${k}, यानी खेत की पहचान संख्या है। ` +
-    `क्षेत्रफल ${a} हेक्टेयर, यानी लगभग ${Math.round(a * 10000)} वर्ग मीटर है। ` +
-    `यह केवल समझने के लिए है, कानूनी सलाह नहीं।`;
-  $("speak").hidden = false;
+  if (!ensureFieldsValid(true)) return;
+  renderExplanation();
+  updateDiff();
+  goStep(3);
 };
+
+$("closeGloss").onclick = () => { $("glossaryPop").hidden = true; };
+
+// Audio controls (TTS)
+function stopAudio() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("eqBars").classList.remove("playing");
+  $("stopSpeak").hidden = true;
+}
 
 $("speak").onclick = () => {
-  speechSynthesis.cancel();
-  const speech = new SpeechSynthesisUtterance($("explanation").textContent);
-  speech.lang = "hi-IN";
-  speech.rate = 0.9;
-  speechSynthesis.speak(speech);
+  if (!("speechSynthesis" in window)) {
+    return showToast("इस ब्राउज़र में ऑडियो उपलब्ध नहीं है।");
+  }
+  stopAudio();
+  const u = new SpeechSynthesisUtterance(plainExplanationText);
+  u.lang = "hi-IN";
+  u.rate = speechRate;
+  u.onstart = () => {
+    $("eqBars").classList.add("playing");
+    $("stopSpeak").hidden = false;
+  };
+  u.onend = u.onerror = () => stopAudio();
+  speechSynthesis.speak(u);
 };
-const clearLetter = () => { $("letter").hidden = $("print").hidden = true; };
-["owner", "father", "khasra", "area", "newName"].forEach(id => $(id).addEventListener("input", clearLetter));
-$("file").addEventListener("change", () => { clearLetter(); $("newName").value = ""; });
-$("read").addEventListener("click", clearLetter);
+
+$("stopSpeak").onclick = stopAudio;
+
+document.querySelectorAll(".speed-btn").forEach(btn => {
+  btn.onclick = () => {
+    speechRate = Number(btn.dataset.rate);
+    document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b === btn));
+  };
+});
+
+// Voice Recognition & Name Diff
+function simpleSimilarity(a, b) {
+  a = a.replace(/\s+/g, "");
+  b = b.replace(/\s+/g, "");
+  if (!a || !b) return 1;
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return 1 - dp[m][n] / Math.max(m, n);
+}
+
+function updateDiff() {
+  const oldN = $("owner").value.trim();
+  const newN = $("newName").value.trim();
+  const show = Boolean(oldN && newN);
+  $("diffStrip").hidden = !show;
+  $("nameWarn").hidden = true;
+  $("suggestFix").hidden = true;
+
+  if (!show) return;
+  $("diffOld").textContent = oldN;
+  $("diffNew").textContent = newN;
+
+  if (oldN === newN) {
+    $("nameWarn").textContent = "दर्ज नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।";
+    $("nameWarn").hidden = false;
+  } else if (simpleSimilarity(oldN, newN) < 0.35) {
+    $("nameWarn").textContent = "सूचना: यह नाम दर्ज नाम से काफी अलग लग रहा है। धारा 38 आमतौर पर वर्तनी या लिपिकीय त्रुटि सुधार के लिए है — पूरी नाम-बदल/स्वामित्व मामले के लिए तहसील में पुष्टि करें।";
+    $("nameWarn").hidden = false;
+  }
+}
+
+$("newName").addEventListener("input", () => {
+  updateDiff();
+  invalidateLetter();
+});
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!Recognition) $("mic").hidden = true;
-$("mic").onclick = () => {
-  const r = new Recognition();
-  r.lang = "hi-IN";
-  r.onresult = e => { $("newName").value = e.results[0][0].transcript.replace(/[।.]$/, ""); clearLetter(); };
-  r.onerror = () => alert("आवाज़ नहीं पहचान सके। कृपया नाम लिखें।");
-  r.start();
-};
+if (!Recognition) {
+  $("mic").hidden = true;
+  setStatus("voiceStatus", "warn", "इस ब्राउज़र में माइक उपलब्ध नहीं है। Chrome/Edge आज़माएँ या नाम सीधे लिखें।");
+} else {
+  let activeRec = null;
+  $("mic").onclick = () => {
+    if (activeRec) {
+      activeRec.stop();
+      return;
+    }
+    const r = new Recognition();
+    activeRec = r;
+    r.lang = "hi-IN";
+    r.interimResults = false;
+    $("mic").classList.add("listening");
+    $("t-mic-btn").textContent = I18N[lang].listening;
+    setStatus("voiceStatus", "info", "बोलें: जैसे \"मोहनलाल\" या \"रमेश कुमार\"");
+    r.onresult = e => {
+      const spoken = e.results[0][0].transcript.replace(/[।.,]$/, "").trim();
+      $("newName").value = spoken;
+      updateDiff();
+      invalidateLetter();
+      setStatus("voiceStatus", "info", `सुना गया: "${spoken}" — कृपया जाँच लें।`);
+    };
+    r.onerror = () => {
+      setStatus("voiceStatus", "warn", "आवाज़ साफ़ नहीं समझ पाए। कृपया दोबारा बोलें या नाम लिख दें।");
+    };
+    r.onend = () => {
+      activeRec = null;
+      $("mic").classList.remove("listening");
+      $("t-mic-btn").textContent = I18N[lang].micBtn;
+    };
+    r.start();
+  };
+}
 
-$("make").onclick = () => {
-  const [o, f, k, a, n] = ["owner", "father", "khasra", "area", "newName"].map(id => $(id).value.trim());
-  if (!o || !f || !k || !a || !n) return alert("पहले सभी जानकारी भरें।");
-  $("letter").textContent = `सेवा में,
+// Default today's date in DD/MM/YYYY
+const today = new Date();
+$("letterDate").value = `${String(today.getDate()).padStart(2, "0")}/${String(today.getMonth() + 1).padStart(2, "0")}/${today.getFullYear()}`;
+
+function invalidateLetter() {
+  if (!$("letterPaper").hidden) {
+    $("letterPaper").hidden = true;
+    $("letterHint").hidden = true;
+    $("copyLetter").hidden = true;
+    $("downloadLetter").hidden = true;
+    $("print").hidden = true;
+  }
+}
+
+function buildLetterText() {
+  const o = $("owner").value.trim();
+  const f = $("father").value.trim();
+  const k = $("khasra").value.trim();
+  const a = $("area").value.trim();
+  const n = $("newName").value.trim();
+  const v = $("village").value.trim() || "________";
+  const th = $("tehsil").value.trim() || "________";
+  const d = $("district").value.trim() || "________";
+  const addr = $("address").value.trim() || "________";
+  const mob = $("mobile").value.trim() || "________";
+  const dt = $("letterDate").value.trim() || "________";
+
+  return `सेवा में,
 श्रीमान तहसीलदार महोदय,
-तहसील ________, जनपद ________
+तहसील ${th}, जनपद ${d}
 
-विषय: खतौनी में नाम सुधार हेतु प्रार्थना पत्र (उ.प्र. राजस्व संहिता, 2006 की धारा 38)
+विषय: खतौनी में नाम की वर्तनी सुधार हेतु प्रार्थना पत्र (उ.प्र. राजस्व संहिता, 2006 की धारा 38)
 
 महोदय,
-निवेदन है कि ग्राम ________ की खतौनी में खसरा संख्या ${k}, क्षेत्रफल ${a} हेक्टेयर पर खातेदार का नाम "${o}" दर्ज है, जबकि सही नाम "${n}" है। पिता/पति का नाम ${f} है।
+सविनय निवेदन है कि ग्राम ${v} की खतौनी में खसरा संख्या ${k}, क्षेत्रफल ${a} हेक्टेयर पर खातेदार का नाम "${o}" दर्ज है, जबकि मेरा/खातेदार का सही नाम "${n}" है। पिता/पति का नाम ${f} है।
 
-अतः अनुरोध है कि जाँच करके अभिलेख में सही नाम दर्ज करने की कृपा करें।
+अतः श्रीमान जी से अनुरोध है कि अभिलेखों एवं संलग्न प्रमाणों की जाँच करके खतौनी में सही नाम "${n}" दर्ज करने की कृपा करें।
 
-संलग्न: 1. खतौनी की प्रति  2. पहचान पत्र की प्रति  3. अन्य प्रमाण
+संलग्न:
+1. खतौनी की प्रति
+2. पहचान पत्र (आधार आदि) की प्रति
+3. अन्य समर्थक प्रमाण (यदि कोई हो)
 
 भवदीय
-हस्ताक्षर: ________
+हस्ताक्षर: ________________
 नाम: ${n}
-पता: ________
-मोबाइल: ________
-दिनांक: ________`;
-  $("letter").hidden = $("print").hidden = false;
+पता: ${addr}
+मोबाइल: ${mob}
+दिनांक: ${dt}`;
+}
+
+$("make").onclick = () => {
+  if (!ensureFieldsValid(true)) return goStep(2);
+  const n = $("newName").value.trim();
+  if (!n) {
+    setStatus("voiceStatus", "warn", "पहले सही नाम लिखें या बोलकर भरें।");
+    $("newName").focus();
+    return;
+  }
+  $("letterPaper").textContent = buildLetterText();
+  $("letterPaper").hidden = false;
+  $("letterHint").hidden = false;
+  $("copyLetter").hidden = false;
+  $("downloadLetter").hidden = false;
+  $("print").hidden = false;
+  maxDone[4] = true;
+  updateDiff();
+  showToast(lang === "hi" ? "प्रार्थना पत्र तैयार है ✓" : "Application draft ready ✓");
+  $("letterPaper").scrollIntoView({ behavior: "smooth", block: "nearest" });
 };
-$("print").onclick = () => print();
+
+// Live-update optional fields if letter is already visible
+["village", "tehsil", "district", "address", "mobile", "letterDate"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    if (!$("letterPaper").hidden) {
+      $("letterPaper").textContent = buildLetterText();
+    }
+  });
+});
+
+$("copyLetter").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("letterPaper").textContent);
+    showToast(lang === "hi" ? "कॉपी हो गया ✓" : "Copied to clipboard ✓");
+  } catch {
+    showToast("कॉपी नहीं हो सका। कृपया पत्र चुनकर Ctrl+C दबाएँ।");
+  }
+};
+
+$("downloadLetter").onclick = () => {
+  const blob = new Blob([$("letterPaper").textContent], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "BhoomiVaani_Section38_Application.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+$("print").onclick = () => window.print();
+
+$("resetAll").onclick = () => {
+  stopAudio();
+  ["owner", "father", "khasra", "area", "newName", "village", "tehsil", "district", "address", "mobile"].forEach(id => $(id).value = "");
+  $("file").value = "";
+  selectedFile = null;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+  $("previewBox").hidden = true;
+  $("previewMeta").hidden = true;
+  $("thumbWrap").hidden = true;
+  $("fieldsCol").style.gridColumn = "1 / -1";
+  $("converter").hidden = true;
+  $("glossaryPop").hidden = true;
+  $("diffStrip").hidden = true;
+  $("nameWarn").hidden = true;
+  setStatus("status", "", "");
+  setStatus("verifyMsg", "", "");
+  invalidateLetter();
+  for (let i = 1; i <= 4; i++) maxDone[i] = false;
+  updateFieldIndicators();
+  goStep(1);
+};
+
+// Initialize
+renderGlossaryAccordion();
+pingHealth();
 </script>
+</body>
+</html>
