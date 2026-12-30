@@ -12,6 +12,8 @@ if _tesseract_cmd:
     pytesseract.pytesseract.tesseract_cmd = _tesseract_cmd
 
 def extract(g):
+    if g is None or g.size == 0:
+        raise ValueError("Invalid image")
     b = cv2.adaptiveThreshold(g, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 31, 15)
     line = lambda w, h: cv2.morphologyEx(b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (w, h)))
     grid = cv2.dilate(line(40, 1) | line(1, 40), None, iterations=2)
@@ -19,7 +21,7 @@ def extract(g):
     boxes = [cv2.boundingRect(c) for c in found]
     boxes = [r for r in boxes if 100 < r[2] < 700 and 50 < r[3] < 200]
     bottom = max((r[1] for r in boxes), default=0)
-    cells = sorted(r for r in boxes if r[1] > bottom - 40)
+    cells = sorted((r for r in boxes if r[1] > bottom - 40), key=lambda r: r[0])
     if len(cells) != 4:
         raise ValueError("Could not find the four table cells")
     result = {}

@@ -1561,6 +1561,14 @@ function getSavedLang() {
   }
 }
 
+const normText = s => String(s).replace(/\s+/g, " ").trim();
+const isValidArea = v => {
+  const s = String(v).trim();
+  if (!/^\d+(\.\d+)?$/.test(s)) return false;
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0;
+};
+
 let lang = getSavedLang();
 let currentStep = 1;
 let speechRate = 0.95;
@@ -1569,6 +1577,7 @@ let previewUrl = null;
 let serverState = "checking";
 let activeGlossKey = null;
 let pendingExportAction = null;
+let voiceHintMode = null;
 const tr = key => I18N[lang][key];
 const statusMem = { status: null, verifyMsg: null, voiceStatus: null };
 
@@ -1583,6 +1592,7 @@ function showToast(msg) {
 }
 
 function setStatus(id, kind, text, key = null, arg = null) {
+  if (id === "voiceStatus" && key !== "voiceHint") voiceHintMode = null;
   statusMem[id] = text ? { kind, key, arg } : null;
   const el = $(id);
   el.className = "status-banner" + (kind ? " " + kind : "");
@@ -1593,12 +1603,28 @@ function reapplyStatusMessages() {
   for (const id in statusMem) {
     const entry = statusMem[id];
     if (!entry || !entry.key) continue;
+    if (entry.key === "voiceHint" && voiceHintMode) {
+      $(id).textContent = mText(MODE_META[voiceHintMode], "VoiceHint");
+      continue;
+    }
+    if (entry.key === "modeWarn" && entry.arg) {
+      $(id).textContent = mText(MODE_META[entry.arg.m], entry.arg.field);
+      continue;
+    }
     const val = tr(entry.key);
     $(id).textContent = typeof val === "function" ? val(entry.arg) : val;
   }
 }
 
+function stopActiveMic() {
+  if (activeRec) {
+    activeRec.stop();
+  }
+}
+
 function goStep(step) {
+  if (currentStep === 4 && step !== 4) stopActiveMic();
+  if (currentStep === 3 && step !== 3) stopAudio();
   currentStep = step;
   for (let i = 1; i <= 4; i++) {
     $("panel-" + i).hidden = i !== step;
@@ -1613,9 +1639,13 @@ function goStep(step) {
 document.querySelectorAll(".step-tab").forEach(tab => {
   tab.onclick = () => {
     const s = Number(tab.dataset.step);
-    if (s === 3 && !ensureFieldsValid(false)) return goStep(2);
+    if ((s === 3 || s === 4) && !ensureFieldsValid(false)) {
+      goStep(2);
+      ensureFieldsValid(true);
+      return;
+    }
+    if (s === 3) renderExplanation(false);
     goStep(s);
-    if (s === 3) renderExplanation();
   };
 });
 
@@ -1850,11 +1880,29 @@ function generateDemoKhatauni() {
   });
 }
 
+function clearExtractedState() {
+  stopAudio();
+  stopActiveMic();
+  ["owner", "father", "khasra", "area", "new-owner", "new-father", "new-area"].forEach(id => $(id).value = "");
+  activeGlossKey = null;
+  $("glossaryPop").hidden = true;
+  $("explanation").replaceChildren();
+  plainExplanationText = "";
+  setStatus("verifyMsg", "", "");
+  setStatus("voiceStatus", "", "");
+  invalidateLetter();
+  for (let i = 1; i <= 4; i++) maxDone[i] = false;
+  updateFieldIndicators();
+  updateConverter();
+  updateDiff();
+}
+
 async function runUpload() {
   if (!selectedFile) {
     setStatus("status", "warn", tr("errNoFile"), "errNoFile");
     return;
   }
+  clearExtractedState();
   const body = new FormData();
   body.append("file", selectedFile);
 
@@ -1900,17 +1948,18 @@ $("reuploadBtn").onclick = () => goStep(1);
 function updateFieldIndicators() {
   ["owner", "father", "khasra", "area"].forEach(id => {
     const val = $(id).value.trim();
-    const ok = id === "area" ? Number(val) > 0 : val.length > 0;
+    const ok = id === "area" ? isValidArea(val) : val.length > 0;
     $(id).classList.toggle("filled", ok);
     $("ok-" + id).hidden = !ok;
   });
 }
 
 function updateConverter() {
-  const a = Number($("area").value.trim());
-  const show = Number.isFinite(a) && a > 0;
+  const raw = $("area").value.trim();
+  const show = isValidArea(raw);
   $("converter").hidden = !show;
   if (!show) return;
+  const a = Number(raw);
   $("m-sqm").textContent = Math.round(a * 10000).toLocaleString("en-IN");
   $("m-acre").textContent = (a * 2.47105).toFixed(2);
   $("m-bigha").textContent = (a / 0.2529).toFixed(2);
@@ -1923,12 +1972,13 @@ function updateConverter() {
     updateDiff();
     stopAudio();
     invalidateLetter();
+    maxDone[3] = false;
   });
 });
 
 function ensureFieldsValid(showMsg = true) {
   const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
-  if (!o || !f || !k || !(Number(a) > 0)) {
+  if (!o || !f || !k || !isValidArea(a)) {
     if (showMsg) setStatus("verifyMsg", "warn", tr("errFields"), "errFields");
     return false;
   }
@@ -1959,7 +2009,7 @@ let plainExplanationText = "";
 
 function renderExplanation(markComplete = true) {
   const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
-  if (!o || !f || !k || !(Number(a) > 0)) return;
+  if (!o || !f || !k || !isValidArea(a)) return;
   const sqm = Math.round(Number(a) * 10000).toLocaleString("en-IN");
   const acres = (Number(a) * 2.47105).toFixed(2);
 
@@ -2183,16 +2233,16 @@ function updateDiffForMode(m) {
   }
 
   if (m === "area") {
-    const oldNum = Number(oldV);
-    const newNum = Number(newV);
+    const oldValid = isValidArea(oldV);
+    const newValid = isValidArea(newV);
     $("old-val-" + m).textContent = `${oldV} ${tr("unitHa")}`;
-    $("new-val-" + m).textContent = Number.isFinite(newNum) && newNum > 0
-      ? `${newV} ${tr("unitHa")} (≈ ${Math.round(newNum * 10000).toLocaleString("en-IN")} ${tr("unitSqm")})`
+    $("new-val-" + m).textContent = newValid
+      ? `${newV} ${tr("unitHa")} (≈ ${Math.round(Number(newV) * 10000).toLocaleString("en-IN")} ${tr("unitSqm")})`
       : newV;
-    if (Number.isFinite(oldNum) && Number.isFinite(newNum) && oldNum === newNum) {
-      warnEl.textContent = mText(meta, "SameWarn");
-    } else if (!(Number.isFinite(newNum) && newNum > 0)) {
+    if (!newValid) {
       warnEl.textContent = mText(meta, "EmptyWarn");
+    } else if (oldValid && Number(oldV) === Number(newV)) {
+      warnEl.textContent = mText(meta, "SameWarn");
     } else {
       warnEl.textContent = mText(meta, "FarWarn");
     }
@@ -2202,7 +2252,7 @@ function updateDiffForMode(m) {
 
   $("old-val-" + m).textContent = oldV;
   $("new-val-" + m).textContent = newV;
-  if (oldV === newV) {
+  if (normText(oldV) === normText(newV)) {
     warnEl.textContent = mText(meta, "SameWarn");
     warnEl.hidden = false;
   } else if (simpleSimilarity(oldV, newV) < 0.35) {
@@ -2241,7 +2291,8 @@ if (!Recognition) {
       r.interimResults = false;
       $("mic-" + m).classList.add("listening");
       $("mic-" + m).textContent = tr("listening");
-      setStatus("voiceStatus", "info", mText(MODE_META[m], "VoiceHint"));
+      voiceHintMode = m;
+      setStatus("voiceStatus", "info", mText(MODE_META[m], "VoiceHint"), "voiceHint");
       r.onresult = e => {
         let spoken = e.results[0][0].transcript.replace(/[।,]$/, "").trim();
         spoken = m === "area" ? spoken.replace(/\s+/g, "").replace(/\.$/, "") : spoken.replace(/\.$/, "");
@@ -2250,7 +2301,8 @@ if (!Recognition) {
         invalidateLetter();
         setStatus("voiceStatus", "info", tr("msgHeard")(spoken), "msgHeard", spoken);
       };
-      r.onerror = () => {
+      r.onerror = e => {
+        if (e && e.error === "aborted") return;
         setStatus("voiceStatus", "warn", tr("errVoice"), "errVoice");
       };
       r.onend = () => {
@@ -2537,9 +2589,18 @@ $("make").onclick = () => {
   if (!ensureFieldsValid(true)) return goStep(2);
   const active = MODES.filter(m => selectedModes.has(m));
   for (const m of active) {
+    const oldVal = $(m).value.trim();
     const val = $("new-" + m).value.trim();
-    if (!val || (m === "area" && !(Number(val) > 0))) {
-      setStatus("voiceStatus", "warn", mText(MODE_META[m], "EmptyWarn"));
+    if (!val || (m === "area" && !isValidArea(val))) {
+      setStatus("voiceStatus", "warn", mText(MODE_META[m], "EmptyWarn"), "modeWarn", { m, field: "EmptyWarn" });
+      $("new-" + m).focus();
+      return;
+    }
+    const isSame = m === "area"
+      ? (isValidArea(oldVal) && Number(oldVal) === Number(val))
+      : (normText(oldVal) === normText(val));
+    if (isSame) {
+      setStatus("voiceStatus", "warn", mText(MODE_META[m], "SameWarn"), "modeWarn", { m, field: "SameWarn" });
       $("new-" + m).focus();
       return;
     }
@@ -2620,14 +2681,16 @@ $("exportHi").onclick = () => runExport("hi");
 $("exportEn").onclick = () => runExport("en");
 $("closeExport").onclick = () => $("exportDialog").close();
 $("cancelExport").onclick = () => $("exportDialog").close();
+$("exportDialog").addEventListener("close", () => {
+  pendingExportAction = null;
+});
 $("exportDialog").addEventListener("click", e => {
   if (e.target === $("exportDialog")) $("exportDialog").close();
 });
 
 $("resetAll").onclick = () => {
-  stopAudio();
-  if (activeRec) activeRec.stop();
-  ["owner", "father", "khasra", "area", "new-owner", "new-father", "new-area", "village", "tehsil", "district", "address", "mobile"].forEach(id => $(id).value = "");
+  clearExtractedState();
+  ["village", "tehsil", "district", "address", "mobile"].forEach(id => $(id).value = "");
   selectedModes.clear();
   selectedModes.add("owner");
   syncCorrectionModeUI();
@@ -2639,15 +2702,7 @@ $("resetAll").onclick = () => {
   $("previewMeta").hidden = true;
   $("thumbWrap").hidden = true;
   $("fieldsCol").style.gridColumn = "1 / -1";
-  $("converter").hidden = true;
-  activeGlossKey = null;
-  $("glossaryPop").hidden = true;
   setStatus("status", "", "");
-  setStatus("verifyMsg", "", "");
-  setStatus("voiceStatus", "", "");
-  invalidateLetter();
-  for (let i = 1; i <= 4; i++) maxDone[i] = false;
-  updateFieldIndicators();
   goStep(1);
 };
 
