@@ -1059,9 +1059,6 @@
       <button type="button" class="btn btn-amber" id="tryDemo">
         <span id="t-demo-btn">✨ डेमो खतौनी आज़माएँ</span>
       </button>
-      <button type="button" class="btn btn-ghost" id="skipManual">
-        <span id="t-manual-btn">हाथ से जानकारी भरें</span>
-      </button>
     </div>
 
     <div class="preview-box" id="previewBox" hidden>
@@ -1365,7 +1362,6 @@ const I18N = {
     dropHint: "PNG, JPG या WEBP (अधिकतम 10 MB)",
     readBtn: "पढ़ें (OCR चलाएँ)",
     demoBtn: "✨ डेमो खतौनी आज़माएँ",
-    manualBtn: "हाथ से जानकारी भरें",
     zoomBtn: "🔍 बड़ा करके देखें",
     reuploadBtn: "← नई फ़ोटो",
     vTitle: "2. पढ़ी गई जानकारी जाँचें और सुधारें",
@@ -1409,7 +1405,7 @@ const I18N = {
     errImageType: "कृपया केवल PNG, JPG या WEBP इमेज चुनें।",
     errNoFile: "पहले खतौनी की फ़ोटो चुनें या 'डेमो खतौनी आज़माएँ' दबाएँ।",
     msgScanning: "OpenCV + Tesseract से खतौनी पढ़ रहे हैं… (पहली बार में कुछ सेकंड लग सकते हैं)",
-    errOcr: "फ़ोटो से 4 कॉलम की तालिका नहीं पढ़ सके। साफ़ फ़ोटो आज़माएँ या हाथ से जानकारी भरें।",
+    errOcr: "फ़ोटो से 4 कॉलम की तालिका नहीं पढ़ सके। कृपया साफ़ फ़ोटो आज़माएँ या डेमो खतौनी से जाँच करें।",
     errTooLarge: "फ़ाइल 10 MB से बड़ी है।",
     msgReadOk: "सफलतापूर्वक पढ़ा गया! कृपया हर जानकारी की जाँच करें।",
     toastReadOk: "खतौनी पढ़ी गई ✓",
@@ -1434,7 +1430,6 @@ const I18N = {
     dropHint: "PNG, JPG or WEBP (max 10 MB)",
     readBtn: "Read Record (Run OCR)",
     demoBtn: "✨ Try Demo Khatauni",
-    manualBtn: "Enter details manually",
     zoomBtn: "🔍 Zoom preview",
     reuploadBtn: "← New photo",
     vTitle: "2. Review & Correct Extracted Fields",
@@ -1478,7 +1473,7 @@ const I18N = {
     errImageType: "Please choose a PNG, JPG, or WEBP image only.",
     errNoFile: "Please select a Khatauni photo or click 'Try Demo Khatauni'.",
     msgScanning: "Reading table cells with OpenCV + Tesseract…",
-    errOcr: "Could not detect the 4-column table. Try a clearer image or enter details manually.",
+    errOcr: "Could not detect the 4-column table. Please try a clearer image or test with the demo Khatauni.",
     errTooLarge: "File is larger than 10 MB.",
     msgReadOk: "Read complete! Please verify each field.",
     toastReadOk: "Khatauni extracted ✓",
@@ -1584,7 +1579,7 @@ function applyLang(next, persist = true) {
     "t-step1": t.step1, "t-step2": t.step2, "t-step3": t.step3, "t-step4": t.step4,
     "t-u-title": t.uTitle, "t-u-sub": t.uSub,
     "t-drop-title": t.dropTitle, "t-drop-hint": t.dropHint,
-    "t-read-btn": t.readBtn, "t-demo-btn": t.demoBtn, "t-manual-btn": t.manualBtn,
+    "t-read-btn": t.readBtn, "t-demo-btn": t.demoBtn,
     "zoomBtn1": t.zoomBtn, "reuploadBtn": t.reuploadBtn,
     "t-v-title": t.vTitle, "t-v-sub": t.vSub, "t-zoom-tip": t.zoomTip,
     "t-l-owner": t.lOwner, "t-l-father": t.lFather, "t-l-khasra": t.lKhasra, "t-l-area": t.lArea,
@@ -1837,15 +1832,6 @@ $("tryDemo").onclick = async () => {
   const demoFile = await generateDemoKhatauni();
   setPreview(demoFile, tr("demoLabel"));
   await runUpload();
-};
-
-$("skipManual").onclick = () => {
-  if (!previewUrl) {
-    $("thumbWrap").hidden = true;
-    $("fieldsCol").style.gridColumn = "1 / -1";
-  }
-  maxDone[1] = true;
-  goStep(2);
 };
 
 $("reuploadBtn").onclick = () => goStep(1);
