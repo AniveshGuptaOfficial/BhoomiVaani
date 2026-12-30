@@ -19,6 +19,26 @@ A Hindi-first web application built for **Hack Uttar Pradesh 2026** (*Track: AI 
 
 ---
 
+## Project Structure
+
+```text
+BhoomiVaani/
+├── frontend/
+│   └── index.html          # Bilingual 4-step web UI, demo canvas, TTS & voice input
+├── backend/
+│   ├── main.py             # FastAPI server (/, /health, /upload)
+│   ├── extract.py          # OpenCV table-cell detection + Tesseract OCR (hin + eng)
+│   ├── ocr_test.py         # Initial OCR test script
+│   └── requirements.txt    # Python dependencies (opencv-python-headless)
+├── Dockerfile              # Render container config (Python 3.11 + Tesseract hin/eng)
+├── render.yaml             # Render free Docker service blueprint
+└── BhoomiVaani_HackUP2026.pptx
+```
+
+*(Local `data/` test dataset and `backend/venv/` are excluded via `.gitignore`.)*
+
+---
+
 ## Architecture
 
 ```mermaid

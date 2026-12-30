@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from extract import extract
 
 app = FastAPI(title="BhoomiVaani")
-INDEX_FILE = Path(__file__).resolve().parent / "index.html"
+INDEX_FILE = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
