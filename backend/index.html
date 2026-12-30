@@ -972,8 +972,8 @@
         <span id="serverStatusText">सर्वर जाँच रहे हैं…</span>
       </span>
       <div class="lang-switch" role="group" aria-label="Language switch">
-        <button type="button" class="lang-btn active" id="langHi">हिन्दी</button>
-        <button type="button" class="lang-btn" id="langEn">English</button>
+        <button type="button" class="lang-btn active" id="langHi" aria-pressed="true">हिन्दी</button>
+        <button type="button" class="lang-btn" id="langEn" aria-pressed="false">English</button>
       </div>
     </div>
   </header>
@@ -1264,31 +1264,37 @@ const $ = id => document.getElementById(id);
 
 const GLOSSARY = {
   khatauni: {
+    hiTitle: "खतौनी", enTitle: "Khatauni",
     title: "खतौनी (Khatauni)",
     hi: "यह सरकारी अभिलेख बताता है कि किसी ग्राम में ज़मीन का खातेदार (मालिक/पट्टेदार) कौन है और उसके पास कुल कितनी ज़मीन है।",
     en: "Official land record showing who holds rights to a plot in a village and how much area they hold."
   },
   owner: {
+    hiTitle: "खातेदार", enTitle: "Khatedar",
     title: "खातेदार (Khatedar)",
     hi: "जिस व्यक्ति का नाम खतौनी में ज़मीन के धारक या हिस्सेदार के रूप में दर्ज है।",
     en: "The registered landholder whose name is entered in the Khatauni record."
   },
   khasra: {
+    hiTitle: "खसरा संख्या", enTitle: "Khasra No.",
     title: "खसरा संख्या (Khasra No.)",
     hi: "नक्शे पर हर खेत/भूखंड को दी गई अनूठी पहचान संख्या। इसी से ज़मीन का स्थान पहचाना जाता है।",
     en: "Unique plot number assigned to a specific parcel of land on the village map."
   },
   hectare: {
+    hiTitle: "हेक्टेयर", enTitle: "Hectare",
     title: "हेक्टेयर (Hectare)",
     hi: "ज़मीन नापने की सरकारी इकाई। 1 हेक्टेयर = 10,000 वर्ग मीटर (लगभग 2.47 एकड़)। बीघा ज़िले के अनुसार थोड़ा अलग हो सकता है।",
     en: "Standard metric unit of land area: 1 hectare = 10,000 sq. m (~2.47 acres). Bigha size varies locally in UP."
   },
   sec38: {
+    hiTitle: "धारा 38", enTitle: "Section 38",
     title: "धारा 38 (उ.प्र. राजस्व संहिता, 2006)",
     hi: "खतौनी या नक्शे में हुई त्रुटि/नाम की गलती के सुधार के लिए तहसीलदार को आवेदन करने की कानूनी प्रक्रिया।",
     en: "Legal provision in the UP Revenue Code, 2006 to apply for correction of errors in revenue records."
   },
   khata: {
+    hiTitle: "खाता संख्या", enTitle: "Khata No.",
     title: "खाता संख्या (Khata No.)",
     hi: "एक ही खातेदार या परिवार की ज़मीनों को एक समूह में दर्शाने वाली संख्या।",
     en: "Account number grouping plots held together by an owner or family."
@@ -1306,11 +1312,15 @@ const I18N = {
     readBtn: "पढ़ें (OCR चलाएँ)",
     demoBtn: "✨ डेमो खतौनी आज़माएँ",
     manualBtn: "हाथ से जानकारी भरें",
+    zoomBtn: "🔍 बड़ा करके देखें",
+    reuploadBtn: "← नई फ़ोटो",
     vTitle: "2. पढ़ी गई जानकारी जाँचें और सुधारें",
     vSub: "OCR से गलती हो सकती है। आगे बढ़ने से पहले हर विवरण मिलान कर लें।",
     zoomTip: "बड़ा देखने के लिए चित्र पर क्लिक करें",
     lOwner: "खातेदार का नाम", lFather: "पिता / पति का नाम",
     lKhasra: "खसरा संख्या", lArea: "क्षेत्रफल (हेक्टेयर)",
+    phOwner: "जैसे: मोहन लाल", phFather: "जैसे: राम कुमार",
+    phKhasra: "जैसे: 841", phArea: "जैसे: 1.0950",
     mSqm: "वर्ग मीटर (sq. m)", mAcre: "एकड़ (लगभग)", mBigha: "बीघा (उ.प्र. लगभग*)",
     back1: "← वापस", explainBtn: "सही है, सरल हिंदी में समझाएँ →",
     eTitle: "3. आसान हिंदी में समझें",
@@ -1322,15 +1332,38 @@ const I18N = {
     lTitle: "4. सुधार प्रार्थना पत्र बनाएँ",
     lSub: "सुधार का प्रकार चुनें और सही विवरण बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 का प्रारूप तुरंत तैयार होगा।",
     chipName: "नाम की वर्तनी सुधार", chipFather: "पिता/पति नाम सुधार", chipArea: "क्षेत्रफल सुधार",
-    lNewname: "सही नाम (जैसा आधार / पहचान पत्र में है)",
     micBtn: "🎤 बोलकर भरें", listening: "सुन रहे हैं… बोलें",
     diffLbl: "बदलाव:",
     extraToggle: "➕ वैकल्पिक विवरण भरें (ग्राम, तहसील, जनपद, पता, मोबाइल) — ताकि प्रिंट में खाली जगह न रहे",
+    lVillage: "ग्राम", lTehsil: "तहसील", lDistrict: "जनपद",
+    lAddress: "पता", lMobile: "मोबाइल नंबर", lDate: "दिनांक",
+    phVillage: "उदाहरणगंज", phTehsil: "सदर", phDistrict: "कानपुर नगर",
+    phAddress: "ग्राम / मोहल्ला", phMobile: "10 अंकों का नंबर",
     makeBtn: "📄 प्रार्थना पत्र तैयार करें", copyBtn: "📋 कॉपी करें",
     dlBtn: "⬇ डाउनलोड (.txt)", printBtn: "🖨 प्रिंट / PDF",
-    back3: "← व्याख्या पर वापस",
+    letterHint: "आप सीधे इस पत्र पर क्लिक करके कोई भी पंक्ति बदल सकते हैं। जमा करने से पहले स्थानीय तहसील कार्यालय में प्रक्रिया की पुष्टि कर लें।",
+    back3: "← व्याख्या पर वापस", resetAll: "↺ नई शुरुआत करें",
+    lightboxTitle: "खतौनी पूर्वावलोकन", closeLightbox: "✕ बंद करें",
     footer: "आपके कागज़ात हमारे सर्वर पर सेव नहीं होते। जमा करने से पहले तहसील कार्यालय में पुष्टि कर लें।",
-    ready: "OCR सर्वर तैयार है", waking: "सर्वर जाग रहा है…", offline: "सर्वर से संपर्क नहीं"
+    ready: "OCR सर्वर तैयार है", waking: "सर्वर जाग रहा है…", offline: "सर्वर से संपर्क नहीं",
+    errImageType: "कृपया केवल PNG, JPG या WEBP इमेज चुनें।",
+    errNoFile: "पहले खतौनी की फ़ोटो चुनें या 'डेमो खतौनी आज़माएँ' दबाएँ।",
+    msgScanning: "OpenCV + Tesseract से खतौनी पढ़ रहे हैं… (पहली बार में कुछ सेकंड लग सकते हैं)",
+    errOcr: "फ़ोटो से 4 कॉलम की तालिका नहीं पढ़ सके। साफ़ फ़ोटो आज़माएँ या हाथ से जानकारी भरें।",
+    errTooLarge: "फ़ाइल 10 MB से बड़ी है।",
+    msgReadOk: "सफलतापूर्वक पढ़ा गया! कृपया हर जानकारी की जाँच करें।",
+    toastReadOk: "खतौनी पढ़ी गई ✓",
+    errServer: "सर्वर से संपर्क नहीं हो पाया। कुछ सेकंड बाद दोबारा प्रयास करें।",
+    demoLabel: "demo_khatauni.png (काल्पनिक नमूना)",
+    errFields: "कृपया चारों जानकारी (खातेदार, पिता/पति, खसरा संख्या और सही क्षेत्रफल) भरें।",
+    toastNoTts: "इस ब्राउज़र में ऑडियो उपलब्ध नहीं है।",
+    errNoMic: "इस ब्राउज़र में माइक उपलब्ध नहीं है। Chrome/Edge आज़माएँ या सीधे लिखें।",
+    msgHeard: v => `सुना गया: "${v}" — कृपया जाँच लें।`,
+    errVoice: "आवाज़ साफ़ नहीं समझ पाए। कृपया दोबारा बोलें या सीधे लिख दें।",
+    toastLetterReady: "प्रार्थना पत्र तैयार है ✓",
+    toastCopied: "कॉपी हो गया ✓",
+    toastCopyFail: "कॉपी नहीं हो सका। कृपया पत्र चुनकर Ctrl+C दबाएँ।",
+    unitHa: "हे.", unitSqm: "वर्ग मी."
   },
   en: {
     subtitle: "Understand your Khatauni, speak a correction, draft a formal application",
@@ -1342,14 +1375,18 @@ const I18N = {
     readBtn: "Read Record (Run OCR)",
     demoBtn: "✨ Try Demo Khatauni",
     manualBtn: "Enter details manually",
+    zoomBtn: "🔍 Zoom preview",
+    reuploadBtn: "← New photo",
     vTitle: "2. Review & Correct Extracted Fields",
     vSub: "OCR can make mistakes. Confirm every field before moving ahead.",
     zoomTip: "Click image to zoom in",
     lOwner: "Owner Name (खातेदार)", lFather: "Father / Husband Name",
     lKhasra: "Khasra / Plot No.", lArea: "Area (Hectares)",
+    phOwner: "e.g., मोहन लाल", phFather: "e.g., राम कुमार",
+    phKhasra: "e.g., 841", phArea: "e.g., 1.0950",
     mSqm: "Square Meters (sq. m)", mAcre: "Acres (approx.)", mBigha: "UP Bigha (approx.*)",
-    back1: "← Back", explainBtn: "Looks right, explain in simple Hindi →",
-    eTitle: "3. Plain-Hindi Explanation",
+    back1: "← Back", explainBtn: "Looks right, explain it →",
+    eTitle: "3. Plain-Language Explanation",
     eSub: "Tap highlighted terms for meanings, or play audio narration.",
     speakBtn: "🔊 Listen", stopBtn: "⏹ Stop",
     disclaimer: "⚠ Informational aid only — not legal advice.",
@@ -1358,24 +1395,59 @@ const I18N = {
     lTitle: "4. Draft Correction Application",
     lSub: "Pick what needs fixing and speak or type the correct value — drafts a Section 38 UP Revenue Code letter in Hindi.",
     chipName: "Name spelling correction", chipFather: "Father/husband name", chipArea: "Area correction",
-    lNewname: "Correct Name (as on ID proof)",
     micBtn: "🎤 Speak Value", listening: "Listening… speak now",
     diffLbl: "Change:",
     extraToggle: "➕ Optional details (village, tehsil, district, address, mobile) to fill blanks",
+    lVillage: "Village", lTehsil: "Tehsil", lDistrict: "District",
+    lAddress: "Address", lMobile: "Mobile Number", lDate: "Date",
+    phVillage: "e.g., उदाहरणगंज", phTehsil: "e.g., सदर", phDistrict: "e.g., कानपुर नगर",
+    phAddress: "Village / Locality", phMobile: "10-digit number",
     makeBtn: "📄 Generate Application", copyBtn: "📋 Copy",
     dlBtn: "⬇ Download (.txt)", printBtn: "🖨 Print / PDF",
-    back3: "← Back to explanation",
+    letterHint: "Draft stays in official Hindi for UP tehsil filing. Click any line to edit directly, and confirm at your local tehsil before submitting.",
+    back3: "← Back to explanation", resetAll: "↺ Start Over",
+    lightboxTitle: "Khatauni Preview", closeLightbox: "✕ Close",
     footer: "Your documents aren't saved on our server. Please confirm details at your local tehsil before submitting.",
-    ready: "OCR server ready", waking: "Waking up server…", offline: "Server unreachable"
+    ready: "OCR server ready", waking: "Waking up server…", offline: "Server unreachable",
+    errImageType: "Please choose a PNG, JPG, or WEBP image only.",
+    errNoFile: "Please select a Khatauni photo or click 'Try Demo Khatauni'.",
+    msgScanning: "Reading table cells with OpenCV + Tesseract…",
+    errOcr: "Could not detect the 4-column table. Try a clearer image or enter details manually.",
+    errTooLarge: "File is larger than 10 MB.",
+    msgReadOk: "Read complete! Please verify each field.",
+    toastReadOk: "Khatauni extracted ✓",
+    errServer: "Could not reach server. Please retry in a few seconds.",
+    demoLabel: "demo_khatauni.png (synthetic sample)",
+    errFields: "Please fill all four fields with a valid positive area.",
+    toastNoTts: "Audio playback is not available in this browser.",
+    errNoMic: "Voice input isn't supported in this browser. Try Chrome/Edge or type directly.",
+    msgHeard: v => `Heard: "${v}" — please verify.`,
+    errVoice: "Could not understand audio clearly. Please try again or type it in.",
+    toastLetterReady: "Application draft ready ✓",
+    toastCopied: "Copied to clipboard ✓",
+    toastCopyFail: "Could not copy. Select the letter and press Ctrl+C.",
+    unitHa: "ha", unitSqm: "sq. m"
   }
 };
 
-let lang = "hi";
+function getSavedLang() {
+  try {
+    const v = localStorage.getItem("bhoomivaani_lang");
+    return v === "en" || v === "hi" ? v : "hi";
+  } catch {
+    return "hi";
+  }
+}
+
+let lang = getSavedLang();
 let currentStep = 1;
 let speechRate = 0.95;
 let selectedFile = null;
 let previewUrl = null;
 let serverState = "checking";
+let activeGlossKey = null;
+const tr = key => I18N[lang][key];
+const statusMem = { status: null, verifyMsg: null, voiceStatus: null };
 
 const maxDone = { 1: false, 2: false, 3: false, 4: false };
 
@@ -1387,10 +1459,20 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => t.classList.remove("show"), 2300);
 }
 
-function setStatus(id, kind, text) {
+function setStatus(id, kind, text, key = null, arg = null) {
+  statusMem[id] = text ? { kind, key, arg } : null;
   const el = $(id);
   el.className = "status-banner" + (kind ? " " + kind : "");
   el.textContent = text;
+}
+
+function reapplyStatusMessages() {
+  for (const id in statusMem) {
+    const entry = statusMem[id];
+    if (!entry || !entry.key) continue;
+    const val = tr(entry.key);
+    $(id).textContent = typeof val === "function" ? val(entry.arg) : val;
+  }
 }
 
 function goStep(step) {
@@ -1418,17 +1500,25 @@ document.querySelectorAll("[data-goto]").forEach(btn => {
   btn.onclick = () => goStep(Number(btn.dataset.goto));
 });
 
-function applyLang(next) {
-  lang = next;
+function applyLang(next, persist = true) {
+  lang = next === "en" ? "en" : "hi";
+  document.documentElement.lang = lang;
+  if (persist) {
+    try { localStorage.setItem("bhoomivaani_lang", lang); } catch {}
+  }
+  stopAudio();
   $("langHi").classList.toggle("active", lang === "hi");
   $("langEn").classList.toggle("active", lang === "en");
+  $("langHi").setAttribute("aria-pressed", String(lang === "hi"));
+  $("langEn").setAttribute("aria-pressed", String(lang === "en"));
   const t = I18N[lang];
-  const map = {
+  const textMap = {
     "t-subtitle": t.subtitle,
     "t-step1": t.step1, "t-step2": t.step2, "t-step3": t.step3, "t-step4": t.step4,
     "t-u-title": t.uTitle, "t-u-sub": t.uSub,
     "t-drop-title": t.dropTitle, "t-drop-hint": t.dropHint,
     "t-read-btn": t.readBtn, "t-demo-btn": t.demoBtn, "t-manual-btn": t.manualBtn,
+    "zoomBtn1": t.zoomBtn, "reuploadBtn": t.reuploadBtn,
     "t-v-title": t.vTitle, "t-v-sub": t.vSub, "t-zoom-tip": t.zoomTip,
     "t-l-owner": t.lOwner, "t-l-father": t.lFather, "t-l-khasra": t.lKhasra, "t-l-area": t.lArea,
     "t-m-sqm": t.mSqm, "t-m-acre": t.mAcre, "t-m-bigha": t.mBigha,
@@ -1440,13 +1530,35 @@ function applyLang(next) {
     "t-l-title": t.lTitle, "t-l-sub": t.lSub,
     "t-mic-btn": t.micBtn,
     "t-diff-lbl": t.diffLbl, "t-extra-toggle": t.extraToggle,
+    "t-l-village": t.lVillage, "t-l-tehsil": t.lTehsil, "t-l-district": t.lDistrict,
+    "t-l-address": t.lAddress, "t-l-mobile": t.lMobile, "t-l-date": t.lDate,
     "t-make-btn": t.makeBtn, "t-copy-btn": t.copyBtn, "t-dl-btn": t.dlBtn, "t-print-btn": t.printBtn,
-    "t-back-3": t.back3, "t-footer-note": t.footer
+    "letterHint": t.letterHint,
+    "t-back-3": t.back3, "resetAll": t.resetAll,
+    "t-lightbox-title": t.lightboxTitle, "closeLightbox": t.closeLightbox,
+    "t-footer-note": t.footer
   };
-  for (const id in map) $(id).textContent = map[id];
+  for (const id in textMap) $(id).textContent = textMap[id];
+  const phMap = {
+    owner: t.phOwner, father: t.phFather, khasra: t.phKhasra, area: t.phArea,
+    village: t.phVillage, tehsil: t.phTehsil, district: t.phDistrict,
+    address: t.phAddress, mobile: t.phMobile
+  };
+  for (const id in phMap) $(id).placeholder = phMap[id];
+  if (selectedFile && selectedFile.name === "demo_khatauni.png") {
+    const kb = Math.max(1, Math.round(selectedFile.size / 1024));
+    $("fileMeta").textContent = `${t.demoLabel} • ${kb} KB`;
+  }
   syncCorrectionModeUI();
+  reapplyStatusMessages();
   updateServerBadge(serverState);
   renderGlossaryAccordion();
+  if (activeGlossKey && !$("glossaryPop").hidden) {
+    showGlossaryPop(activeGlossKey);
+  }
+  if (maxDone[3] || currentStep === 3) {
+    renderExplanation(false);
+  }
 }
 
 $("langHi").onclick = () => applyLang("hi");
@@ -1531,7 +1643,7 @@ dz.addEventListener("drop", e => {
   const f = e.dataTransfer?.files?.[0];
   if (!f) return;
   if (!f.type.startsWith("image/")) {
-    return setStatus("status", "error", "कृपया केवल PNG, JPG या WEBP इमेज चुनें।");
+    return setStatus("status", "error", tr("errImageType"), "errImageType");
   }
   setPreview(f);
 });
@@ -1614,7 +1726,7 @@ function generateDemoKhatauni() {
 
 async function runUpload() {
   if (!selectedFile) {
-    setStatus("status", "warn", lang === "hi" ? "पहले खतौनी की फ़ोटो चुनें या 'डेमो खतौनी आज़माएँ' दबाएँ।" : "Please pick a Khatauni image or click 'Try Demo Khatauni'.");
+    setStatus("status", "warn", tr("errNoFile"), "errNoFile");
     return;
   }
   const body = new FormData();
@@ -1623,14 +1735,13 @@ async function runUpload() {
   $("read").disabled = true;
   $("tryDemo").disabled = true;
   $("previewBox").classList.add("scanning");
-  setStatus("status", "info", lang === "hi" ? "OpenCV + Tesseract से खतौनी पढ़ रहे हैं… (पहली बार में कुछ सेकंड लग सकते हैं)" : "Reading table cells with OpenCV + Tesseract…");
+  setStatus("status", "info", tr("msgScanning"), "msgScanning");
 
   try {
     const res = await fetch("/upload", { method: "POST", body });
     if (!res.ok) {
-      let msg = lang === "hi" ? "फ़ोटो से 4 कॉलम की तालिका नहीं पढ़ सके। साफ़ फ़ोटो आज़माएँ या हाथ से जानकारी भरें।" : "Could not detect the 4-column table. Try a clearer image or enter details manually.";
-      if (res.status === 413) msg = "फ़ाइल 10 MB से बड़ी है।";
-      setStatus("status", "error", msg);
+      const errKey = res.status === 413 ? "errTooLarge" : "errOcr";
+      setStatus("status", "error", tr(errKey), errKey);
       return;
     }
     const data = await res.json();
@@ -1638,11 +1749,11 @@ async function runUpload() {
     updateFieldIndicators();
     updateConverter();
     maxDone[1] = true;
-    setStatus("status", "info", lang === "hi" ? "सफलतापूर्वक पढ़ा गया! कृपया हर जानकारी की जाँच करें।" : "Read complete! Please verify each field.");
-    showToast(lang === "hi" ? "खतौनी पढ़ी गई ✓" : "Khatauni extracted ✓");
+    setStatus("status", "info", tr("msgReadOk"), "msgReadOk");
+    showToast(tr("toastReadOk"));
     goStep(2);
   } catch {
-    setStatus("status", "error", lang === "hi" ? "सर्वर से संपर्क नहीं हो पाया। कुछ सेकंड बाद दोबारा प्रयास करें।" : "Could not reach server. Please retry in a few seconds.");
+    setStatus("status", "error", tr("errServer"), "errServer");
   } finally {
     $("read").disabled = false;
     $("tryDemo").disabled = false;
@@ -1653,7 +1764,7 @@ async function runUpload() {
 $("read").onclick = runUpload;
 $("tryDemo").onclick = async () => {
   const demoFile = await generateDemoKhatauni();
-  setPreview(demoFile, "demo_khatauni.png (काल्पनिक नमूना)");
+  setPreview(demoFile, tr("demoLabel"));
   await runUpload();
 };
 
@@ -1701,7 +1812,7 @@ function updateConverter() {
 function ensureFieldsValid(showMsg = true) {
   const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
   if (!o || !f || !k || !(Number(a) > 0)) {
-    if (showMsg) setStatus("verifyMsg", "warn", lang === "hi" ? "कृपया चारों जानकारी (खातेदार, पिता/पति, खसरा संख्या और सही क्षेत्रफल) भरें।" : "Please fill all four fields with a valid positive area.");
+    if (showMsg) setStatus("verifyMsg", "warn", tr("errFields"), "errFields");
     return false;
   }
   setStatus("verifyMsg", "", "");
@@ -1710,48 +1821,73 @@ function ensureFieldsValid(showMsg = true) {
 
 // Explanation with clickable verified glossary terms
 function addText(parent, str) { parent.append(document.createTextNode(str)); }
-function addTerm(parent, key, label) {
+function showGlossaryPop(key) {
+  const g = GLOSSARY[key];
+  activeGlossKey = key;
+  $("glossPopTitle").textContent = g.title;
+  $("glossPopBody").textContent = lang === "hi" ? g.hi : g.en;
+  $("glossaryPop").hidden = false;
+}
+function addTerm(parent, key) {
+  const g = GLOSSARY[key];
   const b = document.createElement("button");
   b.type = "button";
   b.className = "term-chip";
-  b.textContent = label;
-  b.onclick = () => {
-    const g = GLOSSARY[key];
-    $("glossPopTitle").textContent = g.title;
-    $("glossPopBody").textContent = lang === "hi" ? g.hi : `${g.en} — ${g.hi}`;
-    $("glossaryPop").hidden = false;
-  };
+  b.textContent = lang === "hi" ? g.hiTitle : g.enTitle;
+  b.onclick = () => showGlossaryPop(key);
   parent.append(b);
 }
 
 let plainExplanationText = "";
 
-function renderExplanation() {
+function renderExplanation(markComplete = true) {
   const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
+  if (!o || !f || !k || !(Number(a) > 0)) return;
   const sqm = Math.round(Number(a) * 10000).toLocaleString("en-IN");
   const acres = (Number(a) * 2.47105).toFixed(2);
 
   const box = $("explanation");
   box.replaceChildren();
-  addText(box, "इस ");
-  addTerm(box, "khatauni", "खतौनी");
-  addText(box, " के अनुसार ");
-  addTerm(box, "owner", "खातेदार");
-  addText(box, ` ${o} हैं। पिता या पति का नाम ${f} दर्ज है। `);
-  addTerm(box, "khasra", "खसरा संख्या");
-  addText(box, ` ${k} है (यह खेत की पहचान संख्या है)। ज़मीन का क्षेत्रफल ${a} `);
-  addTerm(box, "hectare", "हेक्टेयर");
-  addText(box, `, यानी लगभग ${sqm} वर्ग मीटर (करीब ${acres} एकड़) है। अगर नाम या वर्तनी में कोई गलती हो तो आप `);
-  addTerm(box, "sec38", "धारा 38");
-  addText(box, " के अंतर्गत सुधार के लिए प्रार्थना पत्र बना सकते हैं।");
+  if (lang === "hi") {
+    addText(box, "इस ");
+    addTerm(box, "khatauni");
+    addText(box, " के अनुसार ");
+    addTerm(box, "owner");
+    addText(box, ` ${o} हैं। पिता या पति का नाम ${f} दर्ज है। `);
+    addTerm(box, "khasra");
+    addText(box, ` ${k} है (यह खेत की पहचान संख्या है)। ज़मीन का क्षेत्रफल ${a} `);
+    addTerm(box, "hectare");
+    addText(box, `, यानी लगभग ${sqm} वर्ग मीटर (करीब ${acres} एकड़) है। अगर कोई गलती हो तो आप `);
+    addTerm(box, "sec38");
+    addText(box, " के अंतर्गत सुधार प्रार्थना पत्र बना सकते हैं।");
 
-  plainExplanationText =
-    `इस खतौनी के अनुसार खातेदार ${o} हैं। पिता या पति का नाम ${f} दर्ज है। ` +
-    `खसरा संख्या ${k} है, यानी खेत की पहचान संख्या। ` +
-    `ज़मीन का क्षेत्रफल ${a} हेक्टेयर, यानी लगभग ${Math.round(Number(a) * 10000)} वर्ग मीटर है। ` +
-    `यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।`;
-  maxDone[2] = true;
-  maxDone[3] = true;
+    plainExplanationText =
+      `इस खतौनी के अनुसार खातेदार ${o} हैं। पिता या पति का नाम ${f} दर्ज है। ` +
+      `खसरा संख्या ${k} है, यानी खेत की पहचान संख्या। ` +
+      `ज़मीन का क्षेत्रफल ${a} हेक्टेयर, यानी लगभग ${Math.round(Number(a) * 10000)} वर्ग मीटर है। ` +
+      `यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।`;
+  } else {
+    addText(box, "According to this ");
+    addTerm(box, "khatauni");
+    addText(box, ", the registered ");
+    addTerm(box, "owner");
+    addText(box, ` is ${o}, and the father or husband's name is ${f}. The `);
+    addTerm(box, "khasra");
+    addText(box, ` is ${k} (the unique plot identifier). The land area is ${a} `);
+    addTerm(box, "hectare");
+    addText(box, `, which is approximately ${sqm} sq. m (about ${acres} acres). If anything looks wrong, you can draft a correction request under `);
+    addTerm(box, "sec38");
+    addText(box, ".");
+
+    plainExplanationText =
+      `According to this Khatauni, the owner is ${o}, and the father or husband's name is ${f}. ` +
+      `The Khasra number is ${k}. The land area is ${a} hectares, about ${Math.round(Number(a) * 10000)} square meters. ` +
+      `This is only an informational aid, not legal advice.`;
+  }
+  if (markComplete) {
+    maxDone[2] = true;
+    maxDone[3] = true;
+  }
 }
 
 $("explain").onclick = () => {
@@ -1761,7 +1897,10 @@ $("explain").onclick = () => {
   goStep(3);
 };
 
-$("closeGloss").onclick = () => { $("glossaryPop").hidden = true; };
+$("closeGloss").onclick = () => {
+  activeGlossKey = null;
+  $("glossaryPop").hidden = true;
+};
 
 // Audio controls (TTS)
 function stopAudio() {
@@ -1772,11 +1911,11 @@ function stopAudio() {
 
 $("speak").onclick = () => {
   if (!("speechSynthesis" in window)) {
-    return showToast("इस ब्राउज़र में ऑडियो उपलब्ध नहीं है।");
+    return showToast(tr("toastNoTts"));
   }
   stopAudio();
   const u = new SpeechSynthesisUtterance(plainExplanationText);
-  u.lang = "hi-IN";
+  u.lang = lang === "hi" ? "hi-IN" : "en-IN";
   u.rate = speechRate;
   u.onstart = () => {
     $("eqBars").classList.add("playing");
@@ -1820,34 +1959,50 @@ const MODE_META = {
   owner: {
     hiLabel: "सही खातेदार नाम (जैसा आधार / पहचान पत्र में है)",
     enLabel: "Correct Owner Name (as on ID proof)",
-    placeholder: "जैसे: मोहनलाल",
-    voiceHint: "बोलें: जैसे \"मोहनलाल\" या \"रमेश कुमार\"",
+    hiPlaceholder: "जैसे: मोहनलाल",
+    enPlaceholder: "e.g., मोहनलाल",
+    hiVoiceHint: "बोलें: जैसे \"मोहनलाल\" या \"रमेश कुमार\"",
+    enVoiceHint: "Speak in Hindi, e.g., \"मोहनलाल\"",
     inputmode: "text",
-    emptyWarn: "पहले सही खातेदार नाम लिखें या बोलकर भरें।",
-    sameWarn: "दर्ज नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।",
-    farWarn: "सूचना: यह नाम दर्ज नाम से काफी अलग लग रहा है। धारा 38 आमतौर पर वर्तनी या लिपिकीय त्रुटि सुधार के लिए है — पूरी नाम-बदल/स्वामित्व मामले के लिए तहसील में पुष्टि करें।"
+    hiEmptyWarn: "पहले सही खातेदार नाम लिखें या बोलकर भरें।",
+    enEmptyWarn: "Please enter or speak the correct owner name first.",
+    hiSameWarn: "दर्ज नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।",
+    enSameWarn: "The new name matches the current record. Please enter the corrected spelling.",
+    hiFarWarn: "सूचना: यह नाम दर्ज नाम से काफी अलग लग रहा है। धारा 38 आमतौर पर वर्तनी या लिपिकीय त्रुटि सुधार के लिए है — पूरी नाम-बदल/स्वामित्व मामले के लिए तहसील में पुष्टि करें।",
+    enFarWarn: "Heads-up: This name looks very different from the recorded name. Section 38 is typically for spelling/clerical errors — confirm full name changes at the tehsil."
   },
   father: {
     hiLabel: "सही पिता / पति का नाम (जैसा पहचान पत्र में है)",
     enLabel: "Correct Father / Husband Name (as on ID proof)",
-    placeholder: "जैसे: रामकुमार",
-    voiceHint: "बोलें: जैसे \"रामकुमार\"",
+    hiPlaceholder: "जैसे: रामकुमार",
+    enPlaceholder: "e.g., रामकुमार",
+    hiVoiceHint: "बोलें: जैसे \"रामकुमार\"",
+    enVoiceHint: "Speak in Hindi, e.g., \"रामकुमार\"",
     inputmode: "text",
-    emptyWarn: "पहले सही पिता/पति का नाम लिखें या बोलकर भरें।",
-    sameWarn: "दर्ज पिता/पति का नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।",
-    farWarn: "सूचना: यह नाम दर्ज पिता/पति के नाम से काफी अलग है। संबंधित प्रमाण (आधार/परिवार रजिस्टर) के साथ तहसील में पुष्टि करें।"
+    hiEmptyWarn: "पहले सही पिता/पति का नाम लिखें या बोलकर भरें।",
+    enEmptyWarn: "Please enter or speak the correct father/husband name first.",
+    hiSameWarn: "दर्ज पिता/पति का नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।",
+    enSameWarn: "The new father/husband name matches the current record. Please enter the corrected spelling.",
+    hiFarWarn: "सूचना: यह नाम दर्ज पिता/पति के नाम से काफी अलग है। संबंधित प्रमाण (आधार/परिवार रजिस्टर) के साथ तहसील में पुष्टि करें।",
+    enFarWarn: "Heads-up: This differs significantly from the recorded name. Please confirm with supporting ID / family register at the tehsil."
   },
   area: {
     hiLabel: "सही क्षेत्रफल (हेक्टेयर में)",
     enLabel: "Correct Area (in hectares)",
-    placeholder: "जैसे: 1.0950",
-    voiceHint: "बोलें: जैसे \"1.0950\" (दशमलव सहित हेक्टेयर में)",
+    hiPlaceholder: "जैसे: 1.0950",
+    enPlaceholder: "e.g., 1.0950",
+    hiVoiceHint: "बोलें: जैसे \"1.0950\" (दशमलव सहित हेक्टेयर में)",
+    enVoiceHint: "Speak area in hectares, e.g., \"1.0950\"",
     inputmode: "decimal",
-    emptyWarn: "कृपया हेक्टेयर में सही और 0 से बड़ा क्षेत्रफल भरें (जैसे 1.0950)।",
-    sameWarn: "दर्ज क्षेत्रफल और नया क्षेत्रफल एक जैसा है। कृपया सही मान लिखें।",
-    farWarn: "ध्यान दें: क्षेत्रफल सुधार में कई बार नक्शा/पैमाइश जांच जरूरी होती है और आवेदन उपजिलाधिकारी (SDM) या तहसीलदार के पास जमा होता है — कृपया स्थानीय तहसील में पुष्टि कर लें।"
+    hiEmptyWarn: "कृपया हेक्टेयर में सही और 0 से बड़ा क्षेत्रफल भरें (जैसे 1.0950)।",
+    enEmptyWarn: "Please enter a valid positive area in hectares (e.g., 1.0950).",
+    hiSameWarn: "दर्ज क्षेत्रफल और नया क्षेत्रफल एक जैसा है। कृपया सही मान लिखें।",
+    enSameWarn: "The new area matches the current record. Please enter the corrected value.",
+    hiFarWarn: "ध्यान दें: क्षेत्रफल सुधार में कई बार नक्शा/पैमाइश जांच जरूरी होती है और आवेदन उपजिलाधिकारी (SDM) या तहसीलदार के पास जमा होता है — कृपया स्थानीय तहसील में पुष्टि कर लें।",
+    enFarWarn: "Note: Area corrections may require map/boundary measurement (paimaish) and filing with the SDM or Tehsildar — confirm at your local tehsil."
   }
 };
+const mText = (meta, field) => meta[lang === "hi" ? `hi${field}` : `en${field}`];
 
 function syncCorrectionModeUI() {
   const t = I18N[lang];
@@ -1860,8 +2015,8 @@ function syncCorrectionModeUI() {
     btn.textContent = (active ? "✓ " : "") + labels[m];
   });
   const meta = MODE_META[correctionMode];
-  $("t-l-newname").textContent = lang === "hi" ? meta.hiLabel : meta.enLabel;
-  $("newName").placeholder = meta.placeholder;
+  $("t-l-newname").textContent = mText(meta, "Label");
+  $("newName").placeholder = mText(meta, "Placeholder");
   $("newName").setAttribute("inputmode", meta.inputmode);
   updateDiff();
 }
@@ -1894,7 +2049,7 @@ function updateDiff() {
 
   if (!show) {
     if (correctionMode === "area") {
-      $("nameWarn").textContent = meta.farWarn;
+      $("nameWarn").textContent = mText(meta, "FarWarn");
       $("nameWarn").hidden = false;
     }
     return;
@@ -1903,16 +2058,16 @@ function updateDiff() {
   if (correctionMode === "area") {
     const oldNum = Number(oldV);
     const newNum = Number(newV);
-    $("diffOld").textContent = `${oldV} हे.`;
+    $("diffOld").textContent = `${oldV} ${tr("unitHa")}`;
     $("diffNew").textContent = Number.isFinite(newNum) && newNum > 0
-      ? `${newV} हे. (≈ ${Math.round(newNum * 10000).toLocaleString("en-IN")} वर्ग मी.)`
+      ? `${newV} ${tr("unitHa")} (≈ ${Math.round(newNum * 10000).toLocaleString("en-IN")} ${tr("unitSqm")})`
       : newV;
     if (Number.isFinite(oldNum) && Number.isFinite(newNum) && oldNum === newNum) {
-      $("nameWarn").textContent = meta.sameWarn;
+      $("nameWarn").textContent = mText(meta, "SameWarn");
     } else if (!(Number.isFinite(newNum) && newNum > 0)) {
-      $("nameWarn").textContent = meta.emptyWarn;
+      $("nameWarn").textContent = mText(meta, "EmptyWarn");
     } else {
-      $("nameWarn").textContent = meta.farWarn;
+      $("nameWarn").textContent = mText(meta, "FarWarn");
     }
     $("nameWarn").hidden = false;
     return;
@@ -1922,10 +2077,10 @@ function updateDiff() {
   $("diffNew").textContent = newV;
 
   if (oldV === newV) {
-    $("nameWarn").textContent = meta.sameWarn;
+    $("nameWarn").textContent = mText(meta, "SameWarn");
     $("nameWarn").hidden = false;
   } else if (simpleSimilarity(oldV, newV) < 0.35) {
-    $("nameWarn").textContent = meta.farWarn;
+    $("nameWarn").textContent = mText(meta, "FarWarn");
     $("nameWarn").hidden = false;
   }
 }
@@ -1939,7 +2094,7 @@ $("newName").addEventListener("input", () => {
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!Recognition) {
   $("mic").hidden = true;
-  setStatus("voiceStatus", "warn", "इस ब्राउज़र में माइक उपलब्ध नहीं है। Chrome/Edge आज़माएँ या सीधे लिखें।");
+  setStatus("voiceStatus", "warn", tr("errNoMic"), "errNoMic");
 } else {
   let activeRec = null;
   $("mic").onclick = () => {
@@ -1952,8 +2107,8 @@ if (!Recognition) {
     r.lang = "hi-IN";
     r.interimResults = false;
     $("mic").classList.add("listening");
-    $("t-mic-btn").textContent = I18N[lang].listening;
-    setStatus("voiceStatus", "info", MODE_META[correctionMode].voiceHint);
+    $("t-mic-btn").textContent = tr("listening");
+    setStatus("voiceStatus", "info", mText(MODE_META[correctionMode], "VoiceHint"));
     r.onresult = e => {
       let spoken = e.results[0][0].transcript.replace(/[।,]$/, "").trim();
       if (correctionMode === "area") {
@@ -1965,15 +2120,15 @@ if (!Recognition) {
       modeValues[correctionMode] = spoken;
       updateDiff();
       invalidateLetter();
-      setStatus("voiceStatus", "info", `सुना गया: "${spoken}" — कृपया जाँच लें।`);
+      setStatus("voiceStatus", "info", tr("msgHeard")(spoken), "msgHeard", spoken);
     };
     r.onerror = () => {
-      setStatus("voiceStatus", "warn", "आवाज़ साफ़ नहीं समझ पाए। कृपया दोबारा बोलें या सीधे लिख दें।");
+      setStatus("voiceStatus", "warn", tr("errVoice"), "errVoice");
     };
     r.onend = () => {
       activeRec = null;
       $("mic").classList.remove("listening");
-      $("t-mic-btn").textContent = I18N[lang].micBtn;
+      $("t-mic-btn").textContent = tr("micBtn");
     };
     r.start();
   };
@@ -2085,7 +2240,7 @@ $("make").onclick = () => {
   if (!ensureFieldsValid(true)) return goStep(2);
   const n = $("newName").value.trim();
   if (!n || (correctionMode === "area" && !(Number(n) > 0))) {
-    setStatus("voiceStatus", "warn", MODE_META[correctionMode].emptyWarn);
+    setStatus("voiceStatus", "warn", mText(MODE_META[correctionMode], "EmptyWarn"));
     $("newName").focus();
     return;
   }
@@ -2098,7 +2253,7 @@ $("make").onclick = () => {
   $("print").hidden = false;
   maxDone[4] = true;
   updateDiff();
-  showToast(lang === "hi" ? "प्रार्थना पत्र तैयार है ✓" : "Application draft ready ✓");
+  showToast(tr("toastLetterReady"));
   $("letterPaper").scrollIntoView({ behavior: "smooth", block: "nearest" });
 };
 
@@ -2114,9 +2269,9 @@ $("make").onclick = () => {
 $("copyLetter").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("letterPaper").textContent);
-    showToast(lang === "hi" ? "कॉपी हो गया ✓" : "Copied to clipboard ✓");
+    showToast(tr("toastCopied"));
   } catch {
-    showToast("कॉपी नहीं हो सका। कृपया पत्र चुनकर Ctrl+C दबाएँ।");
+    showToast(tr("toastCopyFail"));
   }
 };
 
@@ -2146,6 +2301,7 @@ $("resetAll").onclick = () => {
   $("thumbWrap").hidden = true;
   $("fieldsCol").style.gridColumn = "1 / -1";
   $("converter").hidden = true;
+  activeGlossKey = null;
   $("glossaryPop").hidden = true;
   $("diffStrip").hidden = true;
   $("nameWarn").hidden = true;
@@ -2158,7 +2314,7 @@ $("resetAll").onclick = () => {
 };
 
 // Initialize
-renderGlossaryAccordion();
+applyLang(lang, false);
 pingHealth();
 </script>
 </body>
