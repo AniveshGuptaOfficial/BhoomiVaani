@@ -720,22 +720,25 @@
   .chip {
     padding: 7px 13px;
     border-radius: 999px;
+    font: inherit;
     font-size: 0.84rem;
     font-weight: 700;
     border: 1.5px solid var(--border);
     background: var(--bg);
     color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .chip:hover:not(.active) {
+    border-color: var(--primary);
+    color: var(--text);
   }
 
   .chip.active {
     background: var(--primary-soft);
     border-color: var(--primary);
     color: var(--primary);
-  }
-
-  .chip.soon {
-    opacity: 0.72;
-    border-style: dashed;
   }
 
   .voice-row {
@@ -1154,15 +1157,15 @@
   <section class="card" id="panel-4" hidden>
     <div class="card-head">
       <div>
-        <h2 class="card-title" id="t-l-title">4. नाम सुधार प्रार्थना पत्र बनाएँ</h2>
-        <p class="card-sub" id="t-l-sub">सही नाम बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 के अंतर्गत प्रारूप तुरंत तैयार होगा।</p>
+        <h2 class="card-title" id="t-l-title">4. सुधार प्रार्थना पत्र बनाएँ</h2>
+        <p class="card-sub" id="t-l-sub">सुधार का प्रकार चुनें और सही विवरण बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 का प्रारूप तुरंत तैयार होगा।</p>
       </div>
     </div>
 
-    <div class="chips" role="list">
-      <span class="chip active" role="listitem" id="t-chip-name">✓ नाम की वर्तनी सुधार</span>
-      <span class="chip soon" role="listitem" id="t-chip-soon1">पिता/पति नाम (जल्द)</span>
-      <span class="chip soon" role="listitem" id="t-chip-soon2">क्षेत्रफल सुधार (जल्द)</span>
+    <div class="chips" role="group" aria-label="Correction type">
+      <button type="button" class="chip active" data-mode="owner" aria-pressed="true" id="t-chip-name">✓ नाम की वर्तनी सुधार</button>
+      <button type="button" class="chip" data-mode="father" aria-pressed="false" id="t-chip-father">पिता/पति नाम सुधार</button>
+      <button type="button" class="chip" data-mode="area" aria-pressed="false" id="t-chip-area">क्षेत्रफल सुधार</button>
     </div>
 
     <div class="voice-row">
@@ -1316,9 +1319,9 @@ const I18N = {
     disclaimer: "⚠ यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।",
     glossToggle: "📚 मुख्य राजस्व शब्दों की शब्दावली (Glossary)",
     back2: "← जानकारी बदलें", toLetter: "गलती मिली? सुधार प्रार्थना पत्र बनाएँ →",
-    lTitle: "4. नाम सुधार प्रार्थना पत्र बनाएँ",
-    lSub: "सही नाम बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 के अंतर्गत प्रारूप तुरंत तैयार होगा।",
-    chipName: "✓ नाम की वर्तनी सुधार", chipSoon1: "पिता/पति नाम (जल्द)", chipSoon2: "क्षेत्रफल सुधार (जल्द)",
+    lTitle: "4. सुधार प्रार्थना पत्र बनाएँ",
+    lSub: "सुधार का प्रकार चुनें और सही विवरण बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 का प्रारूप तुरंत तैयार होगा।",
+    chipName: "नाम की वर्तनी सुधार", chipFather: "पिता/पति नाम सुधार", chipArea: "क्षेत्रफल सुधार",
     lNewname: "सही नाम (जैसा आधार / पहचान पत्र में है)",
     micBtn: "🎤 बोलकर भरें", listening: "सुन रहे हैं… बोलें",
     diffLbl: "बदलाव:",
@@ -1352,11 +1355,11 @@ const I18N = {
     disclaimer: "⚠ Informational aid only — not legal advice.",
     glossToggle: "📚 Key Revenue Terms Glossary",
     back2: "← Edit details", toLetter: "Found an error? Draft correction letter →",
-    lTitle: "4. Draft Name-Correction Application",
-    lSub: "Speak or type the correct spelling — generates a Section 38 UP Revenue Code draft in Hindi.",
-    chipName: "✓ Name spelling correction", chipSoon1: "Father/husband name (soon)", chipSoon2: "Area correction (soon)",
+    lTitle: "4. Draft Correction Application",
+    lSub: "Pick what needs fixing and speak or type the correct value — drafts a Section 38 UP Revenue Code letter in Hindi.",
+    chipName: "Name spelling correction", chipFather: "Father/husband name", chipArea: "Area correction",
     lNewname: "Correct Name (as on ID proof)",
-    micBtn: "🎤 Speak Name", listening: "Listening… speak now",
+    micBtn: "🎤 Speak Value", listening: "Listening… speak now",
     diffLbl: "Change:",
     extraToggle: "➕ Optional details (village, tehsil, district, address, mobile) to fill blanks",
     makeBtn: "📄 Generate Application", copyBtn: "📋 Copy",
@@ -1435,13 +1438,13 @@ function applyLang(next) {
     "t-disclaimer": t.disclaimer, "t-gloss-toggle": t.glossToggle,
     "t-back-2": t.back2, "t-to-letter": t.toLetter,
     "t-l-title": t.lTitle, "t-l-sub": t.lSub,
-    "t-chip-name": t.chipName, "t-chip-soon1": t.chipSoon1, "t-chip-soon2": t.chipSoon2,
-    "t-l-newname": t.lNewname, "t-mic-btn": t.micBtn,
+    "t-mic-btn": t.micBtn,
     "t-diff-lbl": t.diffLbl, "t-extra-toggle": t.extraToggle,
     "t-make-btn": t.makeBtn, "t-copy-btn": t.copyBtn, "t-dl-btn": t.dlBtn, "t-print-btn": t.printBtn,
     "t-back-3": t.back3, "t-footer-note": t.footer
   };
   for (const id in map) $(id).textContent = map[id];
+  syncCorrectionModeUI();
   updateServerBadge(serverState);
   renderGlossaryAccordion();
 }
@@ -1810,28 +1813,125 @@ function simpleSimilarity(a, b) {
   return 1 - dp[m][n] / Math.max(m, n);
 }
 
+let correctionMode = "owner";
+const modeValues = { owner: "", father: "", area: "" };
+
+const MODE_META = {
+  owner: {
+    hiLabel: "सही खातेदार नाम (जैसा आधार / पहचान पत्र में है)",
+    enLabel: "Correct Owner Name (as on ID proof)",
+    placeholder: "जैसे: मोहनलाल",
+    voiceHint: "बोलें: जैसे \"मोहनलाल\" या \"रमेश कुमार\"",
+    inputmode: "text",
+    emptyWarn: "पहले सही खातेदार नाम लिखें या बोलकर भरें।",
+    sameWarn: "दर्ज नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।",
+    farWarn: "सूचना: यह नाम दर्ज नाम से काफी अलग लग रहा है। धारा 38 आमतौर पर वर्तनी या लिपिकीय त्रुटि सुधार के लिए है — पूरी नाम-बदल/स्वामित्व मामले के लिए तहसील में पुष्टि करें।"
+  },
+  father: {
+    hiLabel: "सही पिता / पति का नाम (जैसा पहचान पत्र में है)",
+    enLabel: "Correct Father / Husband Name (as on ID proof)",
+    placeholder: "जैसे: रामकुमार",
+    voiceHint: "बोलें: जैसे \"रामकुमार\"",
+    inputmode: "text",
+    emptyWarn: "पहले सही पिता/पति का नाम लिखें या बोलकर भरें।",
+    sameWarn: "दर्ज पिता/पति का नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।",
+    farWarn: "सूचना: यह नाम दर्ज पिता/पति के नाम से काफी अलग है। संबंधित प्रमाण (आधार/परिवार रजिस्टर) के साथ तहसील में पुष्टि करें।"
+  },
+  area: {
+    hiLabel: "सही क्षेत्रफल (हेक्टेयर में)",
+    enLabel: "Correct Area (in hectares)",
+    placeholder: "जैसे: 1.0950",
+    voiceHint: "बोलें: जैसे \"1.0950\" (दशमलव सहित हेक्टेयर में)",
+    inputmode: "decimal",
+    emptyWarn: "कृपया हेक्टेयर में सही और 0 से बड़ा क्षेत्रफल भरें (जैसे 1.0950)।",
+    sameWarn: "दर्ज क्षेत्रफल और नया क्षेत्रफल एक जैसा है। कृपया सही मान लिखें।",
+    farWarn: "ध्यान दें: क्षेत्रफल सुधार में कई बार नक्शा/पैमाइश जांच जरूरी होती है और आवेदन उपजिलाधिकारी (SDM) या तहसीलदार के पास जमा होता है — कृपया स्थानीय तहसील में पुष्टि कर लें।"
+  }
+};
+
+function syncCorrectionModeUI() {
+  const t = I18N[lang];
+  const labels = { owner: t.chipName, father: t.chipFather, area: t.chipArea };
+  document.querySelectorAll("[data-mode]").forEach(btn => {
+    const m = btn.dataset.mode;
+    const active = m === correctionMode;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+    btn.textContent = (active ? "✓ " : "") + labels[m];
+  });
+  const meta = MODE_META[correctionMode];
+  $("t-l-newname").textContent = lang === "hi" ? meta.hiLabel : meta.enLabel;
+  $("newName").placeholder = meta.placeholder;
+  $("newName").setAttribute("inputmode", meta.inputmode);
+  updateDiff();
+}
+
+document.querySelectorAll("[data-mode]").forEach(btn => {
+  btn.onclick = () => {
+    const next = btn.dataset.mode;
+    if (next === correctionMode) return;
+    modeValues[correctionMode] = $("newName").value;
+    correctionMode = next;
+    $("newName").value = modeValues[correctionMode] || "";
+    setStatus("voiceStatus", "", "");
+    invalidateLetter();
+    syncCorrectionModeUI();
+  };
+});
+
+function getOldModeValue() {
+  return $(correctionMode).value.trim();
+}
+
 function updateDiff() {
-  const oldN = $("owner").value.trim();
-  const newN = $("newName").value.trim();
-  const show = Boolean(oldN && newN);
+  const oldV = getOldModeValue();
+  const newV = $("newName").value.trim();
+  const show = Boolean(oldV && newV);
+  const meta = MODE_META[correctionMode];
   $("diffStrip").hidden = !show;
   $("nameWarn").hidden = true;
   $("suggestFix").hidden = true;
 
-  if (!show) return;
-  $("diffOld").textContent = oldN;
-  $("diffNew").textContent = newN;
+  if (!show) {
+    if (correctionMode === "area") {
+      $("nameWarn").textContent = meta.farWarn;
+      $("nameWarn").hidden = false;
+    }
+    return;
+  }
 
-  if (oldN === newN) {
-    $("nameWarn").textContent = "दर्ज नाम और नया नाम एक जैसा है। कृपया सही वर्तनी लिखें।";
+  if (correctionMode === "area") {
+    const oldNum = Number(oldV);
+    const newNum = Number(newV);
+    $("diffOld").textContent = `${oldV} हे.`;
+    $("diffNew").textContent = Number.isFinite(newNum) && newNum > 0
+      ? `${newV} हे. (≈ ${Math.round(newNum * 10000).toLocaleString("en-IN")} वर्ग मी.)`
+      : newV;
+    if (Number.isFinite(oldNum) && Number.isFinite(newNum) && oldNum === newNum) {
+      $("nameWarn").textContent = meta.sameWarn;
+    } else if (!(Number.isFinite(newNum) && newNum > 0)) {
+      $("nameWarn").textContent = meta.emptyWarn;
+    } else {
+      $("nameWarn").textContent = meta.farWarn;
+    }
     $("nameWarn").hidden = false;
-  } else if (simpleSimilarity(oldN, newN) < 0.35) {
-    $("nameWarn").textContent = "सूचना: यह नाम दर्ज नाम से काफी अलग लग रहा है। धारा 38 आमतौर पर वर्तनी या लिपिकीय त्रुटि सुधार के लिए है — पूरी नाम-बदल/स्वामित्व मामले के लिए तहसील में पुष्टि करें।";
+    return;
+  }
+
+  $("diffOld").textContent = oldV;
+  $("diffNew").textContent = newV;
+
+  if (oldV === newV) {
+    $("nameWarn").textContent = meta.sameWarn;
+    $("nameWarn").hidden = false;
+  } else if (simpleSimilarity(oldV, newV) < 0.35) {
+    $("nameWarn").textContent = meta.farWarn;
     $("nameWarn").hidden = false;
   }
 }
 
 $("newName").addEventListener("input", () => {
+  modeValues[correctionMode] = $("newName").value;
   updateDiff();
   invalidateLetter();
 });
@@ -1839,7 +1939,7 @@ $("newName").addEventListener("input", () => {
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!Recognition) {
   $("mic").hidden = true;
-  setStatus("voiceStatus", "warn", "इस ब्राउज़र में माइक उपलब्ध नहीं है। Chrome/Edge आज़माएँ या नाम सीधे लिखें।");
+  setStatus("voiceStatus", "warn", "इस ब्राउज़र में माइक उपलब्ध नहीं है। Chrome/Edge आज़माएँ या सीधे लिखें।");
 } else {
   let activeRec = null;
   $("mic").onclick = () => {
@@ -1853,16 +1953,22 @@ if (!Recognition) {
     r.interimResults = false;
     $("mic").classList.add("listening");
     $("t-mic-btn").textContent = I18N[lang].listening;
-    setStatus("voiceStatus", "info", "बोलें: जैसे \"मोहनलाल\" या \"रमेश कुमार\"");
+    setStatus("voiceStatus", "info", MODE_META[correctionMode].voiceHint);
     r.onresult = e => {
-      const spoken = e.results[0][0].transcript.replace(/[।.,]$/, "").trim();
+      let spoken = e.results[0][0].transcript.replace(/[।,]$/, "").trim();
+      if (correctionMode === "area") {
+        spoken = spoken.replace(/\s+/g, "").replace(/\.$/, "");
+      } else {
+        spoken = spoken.replace(/\.$/, "");
+      }
       $("newName").value = spoken;
+      modeValues[correctionMode] = spoken;
       updateDiff();
       invalidateLetter();
       setStatus("voiceStatus", "info", `सुना गया: "${spoken}" — कृपया जाँच लें।`);
     };
     r.onerror = () => {
-      setStatus("voiceStatus", "warn", "आवाज़ साफ़ नहीं समझ पाए। कृपया दोबारा बोलें या नाम लिख दें।");
+      setStatus("voiceStatus", "warn", "आवाज़ साफ़ नहीं समझ पाए। कृपया दोबारा बोलें या सीधे लिख दें।");
     };
     r.onend = () => {
       activeRec = null;
@@ -1900,6 +2006,57 @@ function buildLetterText() {
   const mob = $("mobile").value.trim() || "________";
   const dt = $("letterDate").value.trim() || "________";
 
+  if (correctionMode === "father") {
+    return `सेवा में,
+श्रीमान तहसीलदार महोदय,
+तहसील ${th}, जनपद ${d}
+
+विषय: खतौनी में पिता/पति के नाम की वर्तनी सुधार हेतु प्रार्थना पत्र (उ.प्र. राजस्व संहिता, 2006 की धारा 38)
+
+महोदय,
+सविनय निवेदन है कि ग्राम ${v} की खतौनी में खसरा संख्या ${k}, क्षेत्रफल ${a} हेक्टेयर पर खातेदार ${o} दर्ज हैं, लेकिन पिता/पति का नाम "${f}" अंकित है, जबकि सही पिता/पति का नाम "${n}" है।
+
+अतः श्रीमान जी से अनुरोध है कि अभिलेखों एवं संलग्न प्रमाणों की जाँच करके खतौनी में पिता/पति का सही नाम "${n}" दर्ज करने की कृपा करें।
+
+संलग्न:
+1. खतौनी की प्रति
+2. पहचान पत्र / परिवार रजिस्टर की प्रति
+3. अन्य समर्थक प्रमाण (यदि कोई हो)
+
+भवदीय
+हस्ताक्षर: ________________
+नाम: ${o}
+पता: ${addr}
+मोबाइल: ${mob}
+दिनांक: ${dt}`;
+  }
+
+  if (correctionMode === "area") {
+    const sqm = Math.round(Number(n) * 10000).toLocaleString("en-IN");
+    return `सेवा में,
+श्रीमान उपजिलाधिकारी / तहसीलदार महोदय, (संबंधित अधिकारी की तहसील में पुष्टि करें)
+तहसील ${th}, जनपद ${d}
+
+विषय: खतौनी में क्षेत्रफल सुधार हेतु प्रार्थना पत्र (उ.प्र. राजस्व संहिता, 2006 की धारा 38)
+
+महोदय,
+सविनय निवेदन है कि ग्राम ${v} की खतौनी में खसरा संख्या ${k} (खातेदार: ${o}, पिता/पति: ${f}) का क्षेत्रफल "${a}" हेक्टेयर दर्ज है, जबकि अभिलेख/नक्शे के अनुसार सही क्षेत्रफल "${n}" हेक्टेयर (लगभग ${sqm} वर्ग मीटर) होना चाहिए।
+
+अतः श्रीमान जी से अनुरोध है कि राजस्व अभिलेख एवं आवश्यकतानुसार भू-नक्शा/पैमाइश की जाँच करके खतौनी में सही क्षेत्रफल "${n}" हेक्टेयर दर्ज करने की कृपा करें।
+
+संलग्न:
+1. वर्तमान खतौनी की प्रति
+2. पूर्व खतौनी / आदेश / भू-नक्शा की प्रति (यदि उपलब्ध हो)
+3. पहचान पत्र की प्रति
+
+भवदीय
+हस्ताक्षर: ________________
+नाम: ${o}
+पता: ${addr}
+मोबाइल: ${mob}
+दिनांक: ${dt}`;
+  }
+
   return `सेवा में,
 श्रीमान तहसीलदार महोदय,
 तहसील ${th}, जनपद ${d}
@@ -1927,11 +2084,12 @@ function buildLetterText() {
 $("make").onclick = () => {
   if (!ensureFieldsValid(true)) return goStep(2);
   const n = $("newName").value.trim();
-  if (!n) {
-    setStatus("voiceStatus", "warn", "पहले सही नाम लिखें या बोलकर भरें।");
+  if (!n || (correctionMode === "area" && !(Number(n) > 0))) {
+    setStatus("voiceStatus", "warn", MODE_META[correctionMode].emptyWarn);
     $("newName").focus();
     return;
   }
+  setStatus("voiceStatus", "", "");
   $("letterPaper").textContent = buildLetterText();
   $("letterPaper").hidden = false;
   $("letterHint").hidden = false;
@@ -1976,6 +2134,9 @@ $("print").onclick = () => window.print();
 $("resetAll").onclick = () => {
   stopAudio();
   ["owner", "father", "khasra", "area", "newName", "village", "tehsil", "district", "address", "mobile"].forEach(id => $(id).value = "");
+  modeValues.owner = modeValues.father = modeValues.area = "";
+  correctionMode = "owner";
+  syncCorrectionModeUI();
   $("file").value = "";
   selectedFile = null;
   if (previewUrl) URL.revokeObjectURL(previewUrl);

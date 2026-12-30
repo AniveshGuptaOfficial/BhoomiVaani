@@ -2,7 +2,7 @@
 
 **Understand your land documents. Speak your problem. Get help taking action.**
 
-A Hindi-first web application built for **Hack Uttar Pradesh 2026** (*Track: AI for Bharat & Vernacular Tech*) by **Team God Emperor Doom** (**Anivesh Gupta**). BhoomiVaani helps citizens read a UP Khatauni land record photo, verify the extracted fields, hear a plain-Hindi explanation, speak a name-spelling correction in Hindi, and generate a printable formal application under **Section 38 of the UP Revenue Code, 2006**.
+A Hindi-first web application built for **Hack Uttar Pradesh 2026** (*Track: AI for Bharat & Vernacular Tech*) by **Team God Emperor Doom** (**Anivesh Gupta**). BhoomiVaani helps citizens read a UP Khatauni land record photo, verify the extracted fields, hear a plain-Hindi explanation, speak corrections in Hindi (owner name, father/husband name, or area), and generate a printable formal application under **Section 38 of the UP Revenue Code, 2006**.
 
 > **Live Demo:** https://bhoomivaani.onrender.com/  
 > *(Free Render instance — first load after 15 min idle may take ~50–60 s to wake up. Click **"✨ डेमो खतौनी आज़माएँ"** inside the app to test live OCR without uploading a file.)*
@@ -14,8 +14,8 @@ A Hindi-first web application built for **Hack Uttar Pradesh 2026** (*Track: AI 
 1. **Khatauni Table OCR (`POST /upload`)** — OpenCV isolates the 4-column record table and Tesseract (`hin` + `eng`) extracts owner name, father/husband name, Khasra number, and area (hectares).
 2. **Human-in-the-Loop Verification** — All extracted fields are editable so the user can check and fix mistakes before generating an explanation or letter.
 3. **Plain-Hindi Explanation + Audio** — Explains each field in simple Hindi (including hectare-to-square-meter conversion) with browser Text-to-Speech (`SpeechSynthesis`, `hi-IN`).
-4. **Voice Input for Name Correction** — Users can speak the corrected name in Hindi (`SpeechRecognition`, `hi-IN`) or type it directly.
-5. **Application Draft & Print/PDF** — Generates an editable Hindi application addressed to the Tehsildar under Section 38 of the UP Revenue Code, 2006, ready to print or save as PDF.
+4. **Voice Input for Corrections** — Users can switch between **owner name spelling**, **father/husband name**, and **area (hectares)** corrections, speaking the corrected value in Hindi (`SpeechRecognition`, `hi-IN`) or typing it directly.
+5. **Application Draft & Print/PDF** — Generates an editable Hindi Section 38 (UP Revenue Code, 2006) draft tailored to the selected correction type (with an extra SDM/Tehsildar verification note for area corrections), ready to copy, download as `.txt`, or print/save as PDF.
 
 ---
 
