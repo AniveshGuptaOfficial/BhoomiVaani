@@ -1174,7 +1174,10 @@
         <strong id="glossPopTitle"></strong>
         <div id="glossPopBody"></div>
       </div>
-      <button type="button" class="btn btn-ghost" id="closeGloss" aria-label="Close definition">✕</button>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn btn-ghost" id="speakGloss" aria-label="Listen to definition">🔊</button>
+        <button type="button" class="btn btn-ghost" id="closeGloss" aria-label="Close definition">✕</button>
+      </div>
     </div>
 
     <div class="audio-bar">
@@ -2029,10 +2032,7 @@ function renderExplanation(markComplete = true) {
     addText(box, " के अंतर्गत सुधार प्रार्थना पत्र बना सकते हैं।");
 
     plainExplanationText =
-      `इस खतौनी के अनुसार खातेदार ${o} हैं। पिता या पति का नाम ${f} दर्ज है। ` +
-      `खसरा संख्या ${k} है, यानी खेत की पहचान संख्या। ` +
-      `ज़मीन का क्षेत्रफल ${a} हेक्टेयर, यानी लगभग ${Math.round(Number(a) * 10000)} वर्ग मीटर है। ` +
-      `यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।`;
+      normText(box.textContent) + " यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।";
   } else {
     addText(box, "According to this ");
     addTerm(box, "khatauni");
@@ -2047,9 +2047,10 @@ function renderExplanation(markComplete = true) {
     addText(box, ".");
 
     plainExplanationText =
-      `According to this Khatauni, the owner is ${o}, and the father or husband's name is ${f}. ` +
-      `The Khasra number is ${k}. The land area is ${a} hectares, about ${Math.round(Number(a) * 10000)} square meters. ` +
-      `This is only an informational aid, not legal advice.`;
+      normText(box.textContent)
+        .replace(/Khasra No\./g, "Khasra Number")
+        .replace(/sq\.\s*m\b/g, "square meters") +
+      " This is only an informational aid, not legal advice.";
   }
   if (markComplete) {
     maxDone[2] = true;
@@ -2076,20 +2077,47 @@ function stopAudio() {
   $("stopSpeak").hidden = true;
 }
 
-$("speak").onclick = () => {
+function pickVoice(targetLang) {
+  const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+  if (!voices.length) return null;
+  if (targetLang === "hi") {
+    return voices.find(v => v.lang === "hi-IN") || voices.find(v => v.lang.startsWith("hi")) || null;
+  }
+  return (
+    voices.find(v => v.lang === "en-IN") ||
+    voices.find(v => v.lang.startsWith("en-GB")) ||
+    voices.find(v => v.lang.startsWith("en-US")) ||
+    voices.find(v => v.lang.startsWith("en")) ||
+    null
+  );
+}
+
+function speakText(text, withEq = true) {
   if (!("speechSynthesis" in window)) {
     return showToast(tr("toastNoTts"));
   }
   stopAudio();
-  const u = new SpeechSynthesisUtterance(plainExplanationText);
+  const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+  const voice = pickVoice(lang);
+  if (voice) u.voice = voice;
   u.rate = speechRate;
   u.onstart = () => {
-    $("eqBars").classList.add("playing");
+    if (withEq) $("eqBars").classList.add("playing");
     $("stopSpeak").hidden = false;
   };
   u.onend = u.onerror = () => stopAudio();
   speechSynthesis.speak(u);
+}
+
+$("speak").onclick = () => speakText(plainExplanationText, true);
+
+$("speakGloss").onclick = () => {
+  if (!activeGlossKey) return;
+  const g = GLOSSARY[activeGlossKey];
+  const term = lang === "hi" ? g.hiTitle : g.enTitle;
+  const def = lang === "hi" ? g.hi : g.en;
+  speakText(`${term}. ${def}`, false);
 };
 
 $("stopSpeak").onclick = stopAudio;
