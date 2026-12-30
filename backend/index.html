@@ -2153,32 +2153,8 @@ function splitSpeechSegments(text, baseLang) {
   if (baseLang === "hi") {
     return [{ text, lang: "hi" }];
   }
-  const hasHiVoice = Boolean(pickVoice("hi"));
-  const parts = text.match(/[\u0900-\u097F]+(?:\s+[\u0900-\u097F]+)*|[^\u0900-\u097F]+/g) || [text];
-  const segs = [];
-  for (const part of parts) {
-    if (!part.trim()) continue;
-    if (/[\u0900-\u097F]/.test(part)) {
-      if (hasHiVoice) {
-        segs.push({ text: part.trim(), lang: "hi" });
-      } else {
-        const roman = devanagariToRoman(part.trim());
-        if (segs.length && segs[segs.length - 1].lang === "en") {
-          segs[segs.length - 1].text += " " + roman;
-        } else {
-          segs.push({ text: roman, lang: "en" });
-        }
-      }
-    } else {
-      const clean = part.trim();
-      if (segs.length && segs[segs.length - 1].lang === "en") {
-        segs[segs.length - 1].text += " " + clean;
-      } else {
-        segs.push({ text: clean, lang: "en" });
-      }
-    }
-  }
-  return segs;
+  const smoothEn = devanagariToRoman(text).replace(/\s+([,.;:])/g, "$1");
+  return [{ text: smoothEn, lang: "en" }];
 }
 
 function speakText(text, withEq = true) {
