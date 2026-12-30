@@ -2070,8 +2070,15 @@ $("closeGloss").onclick = () => {
   $("glossaryPop").hidden = true;
 };
 
-// Audio controls (TTS)
+// Audio controls (TTS) with mixed Hindi/English voice routing + Roman fallback
+let speechRunId = 0;
+
+if ("speechSynthesis" in window && speechSynthesis.getVoices) {
+  speechSynthesis.getVoices();
+}
+
 function stopAudio() {
+  speechRunId++;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   $("eqBars").classList.remove("playing");
   $("stopSpeak").hidden = true;
@@ -2092,22 +2099,121 @@ function pickVoice(targetLang) {
   );
 }
 
+const DEVA_CONS = {
+  "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny",
+  "ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n",
+  "प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh",
+  "ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"gh","ज़":"z","ड़":"r","ढ़":"rh","फ़":"f","ळ":"l"
+};
+const DEVA_VOWELS = {
+  "अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au"
+};
+const DEVA_MATRAS = {
+  "ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","्":""
+};
+const DEVA_MISC = { "ं":"n", "ँ":"n", "ः":"h", "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
+
+function devanagariToRoman(str) {
+  return str
+    .replace(/सिंह/g, "singh")
+    .replace(/लाल/g, "laal")
+    .replace(/कुमार/g, "kumar")
+    .replace(/राम/g, "ram")
+    .replace(/देवी/g, "devi")
+    .split(/(\s+)/)
+    .map(tok => {
+      if (!tok.trim() || !/[\u0900-\u097F]/.test(tok)) return tok;
+      let out = "";
+      const chars = Array.from(tok);
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const nxt = chars[i + 1];
+        if (DEVA_CONS[ch]) {
+          out += DEVA_CONS[ch];
+          if (nxt && Object.prototype.hasOwnProperty.call(DEVA_MATRAS, nxt)) {
+            out += DEVA_MATRAS[nxt];
+            i++;
+          } else if (i < chars.length - 1 && (DEVA_CONS[nxt] || DEVA_MISC[nxt])) {
+            out += "a";
+          }
+        } else if (DEVA_VOWELS[ch]) {
+          out += DEVA_VOWELS[ch];
+        } else if (DEVA_MISC[ch]) {
+          out += DEVA_MISC[ch];
+        } else if (ch !== "़" && ch !== "।") {
+          out += ch;
+        }
+      }
+      return out.replace(/aa$/i, "a");
+    })
+    .join("");
+}
+
+function splitSpeechSegments(text, baseLang) {
+  if (baseLang === "hi") {
+    return [{ text, lang: "hi" }];
+  }
+  const hasHiVoice = Boolean(pickVoice("hi"));
+  const parts = text.match(/[\u0900-\u097F]+(?:\s+[\u0900-\u097F]+)*|[^\u0900-\u097F]+/g) || [text];
+  const segs = [];
+  for (const part of parts) {
+    if (!part.trim()) continue;
+    if (/[\u0900-\u097F]/.test(part)) {
+      if (hasHiVoice) {
+        segs.push({ text: part.trim(), lang: "hi" });
+      } else {
+        const roman = devanagariToRoman(part.trim());
+        if (segs.length && segs[segs.length - 1].lang === "en") {
+          segs[segs.length - 1].text += " " + roman;
+        } else {
+          segs.push({ text: roman, lang: "en" });
+        }
+      }
+    } else {
+      const clean = part.trim();
+      if (segs.length && segs[segs.length - 1].lang === "en") {
+        segs[segs.length - 1].text += " " + clean;
+      } else {
+        segs.push({ text: clean, lang: "en" });
+      }
+    }
+  }
+  return segs;
+}
+
 function speakText(text, withEq = true) {
   if (!("speechSynthesis" in window)) {
     return showToast(tr("toastNoTts"));
   }
   stopAudio();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang === "hi" ? "hi-IN" : "en-IN";
-  const voice = pickVoice(lang);
-  if (voice) u.voice = voice;
-  u.rate = speechRate;
-  u.onstart = () => {
-    if (withEq) $("eqBars").classList.add("playing");
-    $("stopSpeak").hidden = false;
+  const runId = speechRunId;
+  const segs = splitSpeechSegments(text, lang);
+  let idx = 0;
+
+  if (withEq) $("eqBars").classList.add("playing");
+  $("stopSpeak").hidden = false;
+
+  const next = () => {
+    if (runId !== speechRunId) return;
+    if (idx >= segs.length) {
+      stopAudio();
+      return;
+    }
+    const seg = segs[idx++];
+    const u = new SpeechSynthesisUtterance(seg.text);
+    u.lang = seg.lang === "hi" ? "hi-IN" : "en-IN";
+    const voice = pickVoice(seg.lang);
+    if (voice) u.voice = voice;
+    u.rate = speechRate;
+    u.onend = next;
+    u.onerror = e => {
+      if (runId !== speechRunId) return;
+      if (e && e.error === "canceled") return;
+      next();
+    };
+    speechSynthesis.speak(u);
   };
-  u.onend = u.onerror = () => stopAudio();
-  speechSynthesis.speak(u);
+  next();
 }
 
 $("speak").onclick = () => speakText(plainExplanationText, true);
