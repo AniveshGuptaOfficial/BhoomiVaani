@@ -2023,7 +2023,7 @@ function renderExplanation(markComplete = true) {
     addTerm(box, "khatauni");
     addText(box, " के अनुसार ");
     addTerm(box, "owner");
-    addText(box, ` ${o} हैं। पिता या पति का नाम ${f} दर्ज है। `);
+    addText(box, ` ${o} हैं (पिता/पति: ${f})। `);
     addTerm(box, "khasra");
     addText(box, ` ${k} है (यह खेत की पहचान संख्या है)। ज़मीन का क्षेत्रफल ${a} `);
     addTerm(box, "hectare");
@@ -2034,11 +2034,13 @@ function renderExplanation(markComplete = true) {
     plainExplanationText =
       normText(box.textContent) + " यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।";
   } else {
+    const oEn = formatNameForLang(o);
+    const fEn = formatNameForLang(f);
     addText(box, "According to this ");
     addTerm(box, "khatauni");
     addText(box, ", the registered ");
     addTerm(box, "owner");
-    addText(box, ` is ${o}, and the father or husband's name is ${f}. The `);
+    addText(box, ` is ${oEn} (Father/Husband: ${fEn}). The `);
     addTerm(box, "khasra");
     addText(box, ` is ${k} (the unique plot identifier). The land area is ${a} `);
     addTerm(box, "hectare");
@@ -2048,6 +2050,7 @@ function renderExplanation(markComplete = true) {
 
     plainExplanationText =
       normText(box.textContent)
+        .replace(/Father\/Husband:/g, "recorded under Father or Husband:")
         .replace(/Khasra No\./g, "Khasra Number")
         .replace(/sq\.\s*m\b/g, "square meters") +
       " This is only an informational aid, not legal advice.";
@@ -2113,16 +2116,25 @@ const DEVA_MATRAS = {
 };
 const DEVA_MISC = { "ं":"n", "ँ":"n", "ः":"h", "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
 
+const COMMON_HINDI_WORDS = {
+  "मोहन": "Mohan", "लाल": "Lal", "राम": "Ram", "कुमार": "Kumar", "सिंह": "Singh",
+  "मोहनलाल": "Mohanlal", "रामकुमार": "Ramkumar",
+  "देवी": "Devi", "प्रसाद": "Prasad", "श्याम": "Shyam", "गीता": "Geeta",
+  "सुनीता": "Sunita", "कमला": "Kamla", "विनोद": "Vinod", "रमेश": "Ramesh",
+  "सुरेश": "Suresh", "सीता": "Sita", "राजेश": "Rajesh", "महेश": "Mahesh",
+  "दिनेश": "Dinesh", "अनिल": "Anil", "संजय": "Sanjay", "विजय": "Vijay",
+  "अजय": "Ajay", "राकेश": "Rakesh", "राधा": "Radha", "सीमा": "Seema",
+  "रेखा": "Rekha", "पूजा": "Pooja", "यादव": "Yadav", "शर्मा": "Sharma",
+  "वर्मा": "Verma", "गुप्ता": "Gupta", "मिश्रा": "Mishra", "तिवारी": "Tiwari",
+  "पांडेय": "Pandey", "शुक्ला": "Shukla", "चौहान": "Chauhan", "पटेल": "Patel"
+};
+
 function devanagariToRoman(str) {
   return str
-    .replace(/सिंह/g, "singh")
-    .replace(/लाल/g, "laal")
-    .replace(/कुमार/g, "kumar")
-    .replace(/राम/g, "ram")
-    .replace(/देवी/g, "devi")
-    .split(/(\s+)/)
+    .split(/(\s+|[,.;:()]+)/)
     .map(tok => {
       if (!tok.trim() || !/[\u0900-\u097F]/.test(tok)) return tok;
+      if (COMMON_HINDI_WORDS[tok]) return COMMON_HINDI_WORDS[tok];
       let out = "";
       const chars = Array.from(tok);
       for (let i = 0; i < chars.length; i++) {
@@ -2144,9 +2156,14 @@ function devanagariToRoman(str) {
           out += ch;
         }
       }
-      return out.replace(/aa$/i, "a");
+      out = out.replace(/aa$/i, "a");
+      return out.charAt(0).toUpperCase() + out.slice(1);
     })
     .join("");
+}
+
+function formatNameForLang(str) {
+  return lang === "en" && /[\u0900-\u097F]/.test(str) ? devanagariToRoman(str) : str;
 }
 
 function splitSpeechSegments(text, baseLang) {
