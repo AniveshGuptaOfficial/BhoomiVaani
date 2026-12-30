@@ -748,6 +748,28 @@
     align-items: end;
   }
 
+  .corr-hint {
+    margin: -6px 0 12px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .corr-list {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .corr-block {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #fcfcfb;
+  }
+
+  .corr-block[data-block="area"] { border-left-color: var(--accent); }
+
   .mic-btn {
     position: relative;
     min-height: 46px;
@@ -1192,32 +1214,67 @@
       </div>
     </div>
 
-    <div class="chips" role="group" aria-label="Correction type">
+    <div class="chips" role="group" aria-label="Correction types">
       <button type="button" class="chip active" data-mode="owner" aria-pressed="true" id="t-chip-name">✓ नाम की वर्तनी सुधार</button>
       <button type="button" class="chip" data-mode="father" aria-pressed="false" id="t-chip-father">पिता/पति नाम सुधार</button>
       <button type="button" class="chip" data-mode="area" aria-pressed="false" id="t-chip-area">क्षेत्रफल सुधार</button>
     </div>
+    <p class="corr-hint" id="t-multi-hint">एक या एक से अधिक सुधार एक साथ चुन सकते हैं।</p>
 
-    <div class="voice-row">
-      <div class="field">
-        <label for="newName" id="t-l-newname">सही नाम (जैसा आधार / पहचान पत्र में है)</label>
-        <input type="text" id="newName" placeholder="जैसे: मोहनलाल" autocomplete="off">
+    <div class="corr-list" id="corrList">
+      <div class="corr-block" data-block="owner" id="block-owner">
+        <div class="voice-row">
+          <div class="field">
+            <label for="new-owner" id="lbl-owner">सही खातेदार नाम (जैसा आधार / पहचान पत्र में है)</label>
+            <input type="text" id="new-owner" placeholder="जैसे: मोहनलाल" autocomplete="off">
+          </div>
+          <button type="button" class="btn btn-outline mic-btn" data-mic="owner" id="mic-owner">🎤 बोलकर भरें</button>
+        </div>
+        <div class="diff-strip" id="diff-owner" hidden>
+          <strong class="diff-lbl">बदलाव:</strong>
+          <span class="diff-old" id="old-val-owner"></span>
+          <span aria-hidden="true">→</span>
+          <span class="diff-new" id="new-val-owner"></span>
+        </div>
+        <div class="status-banner warn" id="warn-owner" hidden></div>
       </div>
-      <button type="button" class="btn btn-outline mic-btn" id="mic">
-        <span id="t-mic-btn">🎤 बोलकर भरें</span>
-      </button>
+
+      <div class="corr-block" data-block="father" id="block-father" hidden>
+        <div class="voice-row">
+          <div class="field">
+            <label for="new-father" id="lbl-father">सही पिता / पति का नाम (जैसा पहचान पत्र में है)</label>
+            <input type="text" id="new-father" placeholder="जैसे: रामकुमार" autocomplete="off">
+          </div>
+          <button type="button" class="btn btn-outline mic-btn" data-mic="father" id="mic-father">🎤 बोलकर भरें</button>
+        </div>
+        <div class="diff-strip" id="diff-father" hidden>
+          <strong class="diff-lbl">बदलाव:</strong>
+          <span class="diff-old" id="old-val-father"></span>
+          <span aria-hidden="true">→</span>
+          <span class="diff-new" id="new-val-father"></span>
+        </div>
+        <div class="status-banner warn" id="warn-father" hidden></div>
+      </div>
+
+      <div class="corr-block" data-block="area" id="block-area" hidden>
+        <div class="voice-row">
+          <div class="field">
+            <label for="new-area" id="lbl-area">सही क्षेत्रफल (हेक्टेयर में)</label>
+            <input type="text" id="new-area" inputmode="decimal" placeholder="जैसे: 1.0950" autocomplete="off">
+          </div>
+          <button type="button" class="btn btn-outline mic-btn" data-mic="area" id="mic-area">🎤 बोलकर भरें</button>
+        </div>
+        <div class="diff-strip" id="diff-area" hidden>
+          <strong class="diff-lbl">बदलाव:</strong>
+          <span class="diff-old" id="old-val-area"></span>
+          <span aria-hidden="true">→</span>
+          <span class="diff-new" id="new-val-area"></span>
+        </div>
+        <div class="status-banner warn" id="warn-area" hidden></div>
+      </div>
     </div>
 
     <div id="voiceStatus" class="status-banner" role="status" aria-live="polite"></div>
-
-    <div class="diff-strip" id="diffStrip" hidden>
-      <strong id="t-diff-lbl">बदलाव:</strong>
-      <span class="diff-old" id="diffOld"></span>
-      <span aria-hidden="true">→</span>
-      <span class="diff-new" id="diffNew"></span>
-      <button type="button" class="btn btn-ghost" id="suggestFix" hidden></button>
-    </div>
-    <div id="nameWarn" class="status-banner warn" hidden></div>
 
     <details class="extra-fields" id="extraDetails">
       <summary id="t-extra-toggle">➕ वैकल्पिक विवरण भरें (ग्राम, तहसील, जनपद, पता, मोबाइल) — ताकि प्रिंट में खाली जगह न रहे</summary>
@@ -1382,6 +1439,8 @@ const I18N = {
     lTitle: "4. सुधार प्रार्थना पत्र बनाएँ",
     lSub: "सुधार का प्रकार चुनें और सही विवरण बोलें या लिखें — उ.प्र. राजस्व संहिता, 2006 की धारा 38 का प्रारूप तुरंत तैयार होगा।",
     chipName: "नाम की वर्तनी सुधार", chipFather: "पिता/पति नाम सुधार", chipArea: "क्षेत्रफल सुधार",
+    multiHint: "एक या एक से अधिक सुधार एक साथ चुन सकते हैं।",
+    toastMinOne: "कम से कम एक सुधार विकल्प चुना रहना चाहिए।",
     micBtn: "🎤 बोलकर भरें", listening: "सुन रहे हैं… बोलें",
     diffLbl: "बदलाव:",
     extraToggle: "➕ वैकल्पिक विवरण भरें (ग्राम, तहसील, जनपद, पता, मोबाइल) — ताकि प्रिंट में खाली जगह न रहे",
@@ -1450,6 +1509,8 @@ const I18N = {
     lTitle: "4. Draft Correction Application",
     lSub: "Pick what needs fixing and speak or type the correct value — drafts a Section 38 UP Revenue Code application.",
     chipName: "Name spelling correction", chipFather: "Father/husband name", chipArea: "Area correction",
+    multiHint: "You can select one or more corrections together.",
+    toastMinOne: "Keep at least one correction selected.",
     micBtn: "🎤 Speak Value", listening: "Listening… speak now",
     diffLbl: "Change:",
     extraToggle: "➕ Optional details (village, tehsil, district, address, mobile) to fill blanks",
@@ -1589,9 +1650,8 @@ function applyLang(next, persist = true) {
     "t-speak-btn": t.speakBtn, "t-stop-btn": t.stopBtn,
     "t-disclaimer": t.disclaimer, "t-gloss-toggle": t.glossToggle,
     "t-back-2": t.back2, "t-to-letter": t.toLetter,
-    "t-l-title": t.lTitle, "t-l-sub": t.lSub,
-    "t-mic-btn": t.micBtn,
-    "t-diff-lbl": t.diffLbl, "t-extra-toggle": t.extraToggle,
+    "t-l-title": t.lTitle, "t-l-sub": t.lSub, "t-multi-hint": t.multiHint,
+    "t-extra-toggle": t.extraToggle,
     "t-l-village": t.lVillage, "t-l-tehsil": t.lTehsil, "t-l-district": t.lDistrict,
     "t-l-address": t.lAddress, "t-l-mobile": t.lMobile, "t-l-date": t.lDate,
     "t-make-btn": t.makeBtn, "t-copy-btn": t.copyBtn, "t-dl-btn": t.dlBtn, "t-print-btn": t.printBtn,
@@ -2009,8 +2069,10 @@ function simpleSimilarity(a, b) {
   return 1 - dp[m][n] / Math.max(m, n);
 }
 
-let correctionMode = "owner";
-const modeValues = { owner: "", father: "", area: "" };
+const MODES = ["owner", "father", "area"];
+const selectedModes = new Set(["owner"]);
+let activeRec = null;
+let activeMicMode = null;
 
 const MODE_META = {
   owner: {
@@ -2066,129 +2128,142 @@ function syncCorrectionModeUI() {
   const labels = { owner: t.chipName, father: t.chipFather, area: t.chipArea };
   document.querySelectorAll("[data-mode]").forEach(btn => {
     const m = btn.dataset.mode;
-    const active = m === correctionMode;
+    const active = selectedModes.has(m);
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", String(active));
     btn.textContent = (active ? "✓ " : "") + labels[m];
   });
-  const meta = MODE_META[correctionMode];
-  $("t-l-newname").textContent = mText(meta, "Label");
-  $("newName").placeholder = mText(meta, "Placeholder");
-  $("newName").setAttribute("inputmode", meta.inputmode);
+  document.querySelectorAll(".diff-lbl").forEach(el => { el.textContent = t.diffLbl; });
+  MODES.forEach(m => {
+    const meta = MODE_META[m];
+    $("block-" + m).hidden = !selectedModes.has(m);
+    $("lbl-" + m).textContent = mText(meta, "Label");
+    $("new-" + m).placeholder = mText(meta, "Placeholder");
+    const micBtn = $("mic-" + m);
+    if (micBtn) micBtn.textContent = activeMicMode === m ? tr("listening") : tr("micBtn");
+  });
   updateDiff();
 }
 
 document.querySelectorAll("[data-mode]").forEach(btn => {
   btn.onclick = () => {
-    const next = btn.dataset.mode;
-    if (next === correctionMode) return;
-    modeValues[correctionMode] = $("newName").value;
-    correctionMode = next;
-    $("newName").value = modeValues[correctionMode] || "";
+    const m = btn.dataset.mode;
+    if (selectedModes.has(m)) {
+      if (selectedModes.size === 1) {
+        return showToast(tr("toastMinOne"));
+      }
+      if (activeMicMode === m && activeRec) activeRec.stop();
+      selectedModes.delete(m);
+    } else {
+      selectedModes.add(m);
+    }
     setStatus("voiceStatus", "", "");
     invalidateLetter();
     syncCorrectionModeUI();
   };
 });
 
-function getOldModeValue() {
-  return $(correctionMode).value.trim();
-}
+function updateDiffForMode(m) {
+  const oldV = $(m).value.trim();
+  const newV = $("new-" + m).value.trim();
+  const meta = MODE_META[m];
+  const diffEl = $("diff-" + m);
+  const warnEl = $("warn-" + m);
+  const show = Boolean(selectedModes.has(m) && oldV && newV);
+  diffEl.hidden = !show;
+  warnEl.hidden = true;
 
-function updateDiff() {
-  const oldV = getOldModeValue();
-  const newV = $("newName").value.trim();
-  const show = Boolean(oldV && newV);
-  const meta = MODE_META[correctionMode];
-  $("diffStrip").hidden = !show;
-  $("nameWarn").hidden = true;
-  $("suggestFix").hidden = true;
-
+  if (!selectedModes.has(m)) return;
   if (!show) {
-    if (correctionMode === "area") {
-      $("nameWarn").textContent = mText(meta, "FarWarn");
-      $("nameWarn").hidden = false;
+    if (m === "area") {
+      warnEl.textContent = mText(meta, "FarWarn");
+      warnEl.hidden = false;
     }
     return;
   }
 
-  if (correctionMode === "area") {
+  if (m === "area") {
     const oldNum = Number(oldV);
     const newNum = Number(newV);
-    $("diffOld").textContent = `${oldV} ${tr("unitHa")}`;
-    $("diffNew").textContent = Number.isFinite(newNum) && newNum > 0
+    $("old-val-" + m).textContent = `${oldV} ${tr("unitHa")}`;
+    $("new-val-" + m).textContent = Number.isFinite(newNum) && newNum > 0
       ? `${newV} ${tr("unitHa")} (≈ ${Math.round(newNum * 10000).toLocaleString("en-IN")} ${tr("unitSqm")})`
       : newV;
     if (Number.isFinite(oldNum) && Number.isFinite(newNum) && oldNum === newNum) {
-      $("nameWarn").textContent = mText(meta, "SameWarn");
+      warnEl.textContent = mText(meta, "SameWarn");
     } else if (!(Number.isFinite(newNum) && newNum > 0)) {
-      $("nameWarn").textContent = mText(meta, "EmptyWarn");
+      warnEl.textContent = mText(meta, "EmptyWarn");
     } else {
-      $("nameWarn").textContent = mText(meta, "FarWarn");
+      warnEl.textContent = mText(meta, "FarWarn");
     }
-    $("nameWarn").hidden = false;
+    warnEl.hidden = false;
     return;
   }
 
-  $("diffOld").textContent = oldV;
-  $("diffNew").textContent = newV;
-
+  $("old-val-" + m).textContent = oldV;
+  $("new-val-" + m).textContent = newV;
   if (oldV === newV) {
-    $("nameWarn").textContent = mText(meta, "SameWarn");
-    $("nameWarn").hidden = false;
+    warnEl.textContent = mText(meta, "SameWarn");
+    warnEl.hidden = false;
   } else if (simpleSimilarity(oldV, newV) < 0.35) {
-    $("nameWarn").textContent = mText(meta, "FarWarn");
-    $("nameWarn").hidden = false;
+    warnEl.textContent = mText(meta, "FarWarn");
+    warnEl.hidden = false;
   }
 }
 
-$("newName").addEventListener("input", () => {
-  modeValues[correctionMode] = $("newName").value;
-  updateDiff();
-  invalidateLetter();
+function updateDiff() {
+  MODES.forEach(updateDiffForMode);
+}
+
+MODES.forEach(m => {
+  $("new-" + m).addEventListener("input", () => {
+    updateDiffForMode(m);
+    invalidateLetter();
+  });
 });
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!Recognition) {
-  $("mic").hidden = true;
+  MODES.forEach(m => { $("mic-" + m).hidden = true; });
   setStatus("voiceStatus", "warn", tr("errNoMic"), "errNoMic");
 } else {
-  let activeRec = null;
-  $("mic").onclick = () => {
-    if (activeRec) {
-      activeRec.stop();
-      return;
-    }
-    const r = new Recognition();
-    activeRec = r;
-    r.lang = "hi-IN";
-    r.interimResults = false;
-    $("mic").classList.add("listening");
-    $("t-mic-btn").textContent = tr("listening");
-    setStatus("voiceStatus", "info", mText(MODE_META[correctionMode], "VoiceHint"));
-    r.onresult = e => {
-      let spoken = e.results[0][0].transcript.replace(/[।,]$/, "").trim();
-      if (correctionMode === "area") {
-        spoken = spoken.replace(/\s+/g, "").replace(/\.$/, "");
-      } else {
-        spoken = spoken.replace(/\.$/, "");
+  MODES.forEach(m => {
+    $("mic-" + m).onclick = () => {
+      if (activeRec) {
+        const same = activeMicMode === m;
+        activeRec.stop();
+        if (same) return;
       }
-      $("newName").value = spoken;
-      modeValues[correctionMode] = spoken;
-      updateDiff();
-      invalidateLetter();
-      setStatus("voiceStatus", "info", tr("msgHeard")(spoken), "msgHeard", spoken);
+      const r = new Recognition();
+      activeRec = r;
+      activeMicMode = m;
+      r.lang = "hi-IN";
+      r.interimResults = false;
+      $("mic-" + m).classList.add("listening");
+      $("mic-" + m).textContent = tr("listening");
+      setStatus("voiceStatus", "info", mText(MODE_META[m], "VoiceHint"));
+      r.onresult = e => {
+        let spoken = e.results[0][0].transcript.replace(/[।,]$/, "").trim();
+        spoken = m === "area" ? spoken.replace(/\s+/g, "").replace(/\.$/, "") : spoken.replace(/\.$/, "");
+        $("new-" + m).value = spoken;
+        updateDiffForMode(m);
+        invalidateLetter();
+        setStatus("voiceStatus", "info", tr("msgHeard")(spoken), "msgHeard", spoken);
+      };
+      r.onerror = () => {
+        setStatus("voiceStatus", "warn", tr("errVoice"), "errVoice");
+      };
+      r.onend = () => {
+        if (activeMicMode === m) {
+          activeRec = null;
+          activeMicMode = null;
+        }
+        $("mic-" + m).classList.remove("listening");
+        $("mic-" + m).textContent = tr("micBtn");
+      };
+      r.start();
     };
-    r.onerror = () => {
-      setStatus("voiceStatus", "warn", tr("errVoice"), "errVoice");
-    };
-    r.onend = () => {
-      activeRec = null;
-      $("mic").classList.remove("listening");
-      $("t-mic-btn").textContent = tr("micBtn");
-    };
-    r.start();
-  };
+  });
 }
 
 // Default today's date in DD/MM/YYYY
@@ -2210,7 +2285,6 @@ function buildLetterText(targetLang = lang) {
   const f = $("father").value.trim();
   const k = $("khasra").value.trim();
   const a = $("area").value.trim();
-  const n = $("newName").value.trim();
   const v = $("village").value.trim() || "________";
   const th = $("tehsil").value.trim() || "________";
   const d = $("district").value.trim() || "________";
@@ -2218,8 +2292,98 @@ function buildLetterText(targetLang = lang) {
   const mob = $("mobile").value.trim() || "________";
   const dt = $("letterDate").value.trim() || "________";
 
+  const active = MODES.filter(m => selectedModes.has(m));
+  const vals = {
+    owner: $("new-owner").value.trim(),
+    father: $("new-father").value.trim(),
+    area: $("new-area").value.trim()
+  };
+  const hasOwner = selectedModes.has("owner");
+  const hasFather = selectedModes.has("father");
+  const hasArea = selectedModes.has("area");
+  const signer = hasOwner && vals.owner ? vals.owner : o;
+
+  if (active.length > 1) {
+    if (targetLang === "en") {
+      const officer = hasArea
+        ? "The Sub-Divisional Magistrate (SDM) / Tehsildar, (Please confirm the concerned officer at your tehsil)"
+        : "The Tehsildar,";
+      const lines = active.map((m, idx) => {
+        if (m === "owner") return `${idx + 1}. Owner Name: recorded as "${o}" → correct name "${vals.owner}"`;
+        if (m === "father") return `${idx + 1}. Father/Husband Name: recorded as "${f}" → correct name "${vals.father}"`;
+        const sqm = Math.round(Number(vals.area) * 10000).toLocaleString("en-IN");
+        return `${idx + 1}. Land Area: recorded as "${a}" hectares → correct area "${vals.area}" hectares (approx. ${sqm} sq. m)`;
+      }).join("\n");
+      const encs = ["Copy of current Khatauni", "Copy of ID proof (Aadhaar, etc.)"];
+      if (hasFather) encs.push("Copy of Family Register / supporting name proof");
+      if (hasArea) encs.push("Copy of previous Khatauni / order / village map (if available)");
+      const areaNote = hasArea ? " and conducting map verification/measurement (paimaish) if required" : "";
+      return `To,
+${officer}
+Tehsil ${th}, District ${d}
+
+Subject: Application for multiple corrections in Khatauni (Section 38, UP Revenue Code, 2006)
+
+Sir/Madam,
+Respectfully, it is submitted that in the Khatauni of village ${v}, for Khasra No. ${k} (recorded owner: ${o}, father/husband: ${f}, area: ${a} hectares), the following errors appear in the record:
+
+${lines}
+
+Therefore, it is requested that after verifying the revenue records and attached documents${areaNote}, the above details be corrected in the Khatauni.
+
+Enclosures:
+${encs.map((e, i) => `${i + 1}. ${e}`).join("\n")}
+
+Yours faithfully,
+Signature: ________________
+Name: ${signer}
+Address: ${addr}
+Mobile: ${mob}
+Date: ${dt}`;
+    }
+
+    const officerHi = hasArea
+      ? "श्रीमान उपजिलाधिकारी / तहसीलदार महोदय, (संबंधित अधिकारी की तहसील में पुष्टि करें)"
+      : "श्रीमान तहसीलदार महोदय,";
+    const linesHi = active.map((m, idx) => {
+      if (m === "owner") return `${idx + 1}. खातेदार का नाम: दर्ज "${o}" → सही नाम "${vals.owner}"`;
+      if (m === "father") return `${idx + 1}. पिता/पति का नाम: दर्ज "${f}" → सही नाम "${vals.father}"`;
+      const sqm = Math.round(Number(vals.area) * 10000).toLocaleString("en-IN");
+      return `${idx + 1}. क्षेत्रफल: दर्ज "${a}" हेक्टेयर → सही क्षेत्रफल "${vals.area}" हेक्टेयर (लगभग ${sqm} वर्ग मीटर)`;
+    }).join("\n");
+    const encsHi = ["वर्तमान खतौनी की प्रति", "पहचान पत्र (आधार आदि) की प्रति"];
+    if (hasFather) encsHi.push("परिवार रजिस्टर / अन्य नाम प्रमाण की प्रति");
+    if (hasArea) encsHi.push("पूर्व खतौनी / आदेश / भू-नक्शा की प्रति (यदि उपलब्ध हो)");
+    const areaNoteHi = hasArea ? " एवं आवश्यकतानुसार भू-नक्शा/पैमाइश" : "";
+    return `सेवा में,
+${officerHi}
+तहसील ${th}, जनपद ${d}
+
+विषय: खतौनी में एक से अधिक विवरणों के सुधार हेतु प्रार्थना पत्र (उ.प्र. राजस्व संहिता, 2006 की धारा 38)
+
+महोदय,
+सविनय निवेदन है कि ग्राम ${v} की खतौनी में खसरा संख्या ${k} (दर्ज खातेदार: ${o}, पिता/पति: ${f}, क्षेत्रफल: ${a} हेक्टेयर) में निम्नलिखित त्रुटियाँ दर्ज हैं:
+
+${linesHi}
+
+अतः श्रीमान जी से अनुरोध है कि राजस्व अभिलेख एवं संलग्न प्रमाणों${areaNoteHi} की जाँच करके खतौनी में उपर्युक्त सभी सही विवरण दर्ज करने की कृपा करें।
+
+संलग्न:
+${encsHi.map((e, i) => `${i + 1}. ${e}`).join("\n")}
+
+भवदीय
+हस्ताक्षर: ________________
+नाम: ${signer}
+पता: ${addr}
+मोबाइल: ${mob}
+दिनांक: ${dt}`;
+  }
+
+  const singleMode = active[0] || "owner";
+  const n = vals[singleMode];
+
   if (targetLang === "en") {
-    if (correctionMode === "father") {
+    if (singleMode === "father") {
       return `To,
 The Tehsildar,
 Tehsil ${th}, District ${d}
@@ -2244,7 +2408,7 @@ Mobile: ${mob}
 Date: ${dt}`;
     }
 
-    if (correctionMode === "area") {
+    if (singleMode === "area") {
       const sqm = Math.round(Number(n) * 10000).toLocaleString("en-IN");
       return `To,
 The Sub-Divisional Magistrate (SDM) / Tehsildar, (Please confirm the concerned officer at your tehsil)
@@ -2294,7 +2458,7 @@ Mobile: ${mob}
 Date: ${dt}`;
   }
 
-  if (correctionMode === "father") {
+  if (singleMode === "father") {
     return `सेवा में,
 श्रीमान तहसीलदार महोदय,
 तहसील ${th}, जनपद ${d}
@@ -2319,7 +2483,7 @@ Date: ${dt}`;
 दिनांक: ${dt}`;
   }
 
-  if (correctionMode === "area") {
+  if (singleMode === "area") {
     const sqm = Math.round(Number(n) * 10000).toLocaleString("en-IN");
     return `सेवा में,
 श्रीमान उपजिलाधिकारी / तहसीलदार महोदय, (संबंधित अधिकारी की तहसील में पुष्टि करें)
@@ -2371,11 +2535,14 @@ Date: ${dt}`;
 
 $("make").onclick = () => {
   if (!ensureFieldsValid(true)) return goStep(2);
-  const n = $("newName").value.trim();
-  if (!n || (correctionMode === "area" && !(Number(n) > 0))) {
-    setStatus("voiceStatus", "warn", mText(MODE_META[correctionMode], "EmptyWarn"));
-    $("newName").focus();
-    return;
+  const active = MODES.filter(m => selectedModes.has(m));
+  for (const m of active) {
+    const val = $("new-" + m).value.trim();
+    if (!val || (m === "area" && !(Number(val) > 0))) {
+      setStatus("voiceStatus", "warn", mText(MODE_META[m], "EmptyWarn"));
+      $("new-" + m).focus();
+      return;
+    }
   }
   setStatus("voiceStatus", "", "");
   $("letterPaper").textContent = buildLetterText(lang);
@@ -2459,9 +2626,10 @@ $("exportDialog").addEventListener("click", e => {
 
 $("resetAll").onclick = () => {
   stopAudio();
-  ["owner", "father", "khasra", "area", "newName", "village", "tehsil", "district", "address", "mobile"].forEach(id => $(id).value = "");
-  modeValues.owner = modeValues.father = modeValues.area = "";
-  correctionMode = "owner";
+  if (activeRec) activeRec.stop();
+  ["owner", "father", "khasra", "area", "new-owner", "new-father", "new-area", "village", "tehsil", "district", "address", "mobile"].forEach(id => $(id).value = "");
+  selectedModes.clear();
+  selectedModes.add("owner");
   syncCorrectionModeUI();
   $("file").value = "";
   selectedFile = null;
@@ -2474,10 +2642,9 @@ $("resetAll").onclick = () => {
   $("converter").hidden = true;
   activeGlossKey = null;
   $("glossaryPop").hidden = true;
-  $("diffStrip").hidden = true;
-  $("nameWarn").hidden = true;
   setStatus("status", "", "");
   setStatus("verifyMsg", "", "");
+  setStatus("voiceStatus", "", "");
   invalidateLetter();
   for (let i = 1; i <= 4; i++) maxDone[i] = false;
   updateFieldIndicators();
