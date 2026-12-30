@@ -889,9 +889,42 @@
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     background: #fff;
   }
-  dialog.lightbox::backdrop { background: rgba(12, 24, 15, 0.72); }
+  dialog.lightbox::backdrop,
+  dialog.export-dialog::backdrop { background: rgba(12, 24, 15, 0.68); }
   dialog.lightbox img { max-width: 100%; max-height: 78vh; display: block; margin: auto; border-radius: 8px; }
-  .lightbox-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .lightbox-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+
+  dialog.export-dialog {
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    width: min(92vw, 440px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .export-sub { margin: 0 0 14px; font-size: 0.9rem; color: var(--text-muted); }
+  .export-choices { display: grid; gap: 10px; }
+  .export-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    text-align: left;
+    padding: 13px 15px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .export-choice:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
+  .export-choice strong { font-size: 1rem; color: var(--primary); }
+  .export-choice span { font-size: 0.82rem; color: var(--text-muted); }
+  .export-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
 
   footer {
     text-align: center;
@@ -1257,6 +1290,27 @@
   <img id="lightboxImg" alt="Zoomed Khatauni preview">
 </dialog>
 
+<dialog class="export-dialog" id="exportDialog" aria-labelledby="exportTitle">
+  <div class="lightbox-head">
+    <strong id="exportTitle">भाषा चुनें</strong>
+    <button type="button" class="btn btn-ghost" id="closeExport" aria-label="Close">✕</button>
+  </div>
+  <p class="export-sub" id="exportSub">आप प्रार्थना पत्र किस भाषा में डाउनलोड / प्रिंट करना चाहते हैं?</p>
+  <div class="export-choices">
+    <button type="button" class="export-choice" id="exportHi">
+      <strong>हिन्दी (Hindi)</strong>
+      <span id="exportHiSub">उ.प्र. तहसील में जमा करने हेतु अनुशंसित</span>
+    </button>
+    <button type="button" class="export-choice" id="exportEn">
+      <strong>English</strong>
+      <span id="exportEnSub">पढ़ने और जाँचने के लिए अंग्रेज़ी प्रति</span>
+    </button>
+  </div>
+  <div class="export-actions">
+    <button type="button" class="btn btn-ghost" id="cancelExport">रद्द करें</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1342,6 +1396,12 @@ const I18N = {
     makeBtn: "📄 प्रार्थना पत्र तैयार करें", copyBtn: "📋 कॉपी करें",
     dlBtn: "⬇ डाउनलोड (.txt)", printBtn: "🖨 प्रिंट / PDF",
     letterHint: "आप सीधे इस पत्र पर क्लिक करके कोई भी पंक्ति बदल सकते हैं। जमा करने से पहले स्थानीय तहसील कार्यालय में प्रक्रिया की पुष्टि कर लें।",
+    exportTitleDl: "डाउनलोड की भाषा चुनें",
+    exportTitlePrint: "प्रिंट / PDF की भाषा चुनें",
+    exportSub: "आप प्रार्थना पत्र किस भाषा में लेना चाहते हैं?",
+    exportHiSub: "उ.प्र. तहसील में जमा करने हेतु अनुशंसित",
+    exportEnSub: "पढ़ने और जाँचने के लिए अंग्रेज़ी प्रति",
+    cancelExport: "रद्द करें",
     back3: "← व्याख्या पर वापस", resetAll: "↺ नई शुरुआत करें",
     lightboxTitle: "खतौनी पूर्वावलोकन", closeLightbox: "✕ बंद करें",
     footer: "आपके कागज़ात हमारे सर्वर पर सेव नहीं होते। जमा करने से पहले तहसील कार्यालय में पुष्टि कर लें।",
@@ -1393,7 +1453,7 @@ const I18N = {
     glossToggle: "📚 Key Revenue Terms Glossary",
     back2: "← Edit details", toLetter: "Found an error? Draft correction letter →",
     lTitle: "4. Draft Correction Application",
-    lSub: "Pick what needs fixing and speak or type the correct value — drafts a Section 38 UP Revenue Code letter in Hindi.",
+    lSub: "Pick what needs fixing and speak or type the correct value — drafts a Section 38 UP Revenue Code application.",
     chipName: "Name spelling correction", chipFather: "Father/husband name", chipArea: "Area correction",
     micBtn: "🎤 Speak Value", listening: "Listening… speak now",
     diffLbl: "Change:",
@@ -1404,7 +1464,13 @@ const I18N = {
     phAddress: "Village / Locality", phMobile: "10-digit number",
     makeBtn: "📄 Generate Application", copyBtn: "📋 Copy",
     dlBtn: "⬇ Download (.txt)", printBtn: "🖨 Print / PDF",
-    letterHint: "Draft stays in official Hindi for UP tehsil filing. Click any line to edit directly, and confirm at your local tehsil before submitting.",
+    letterHint: "You can click any line to edit directly. Confirm details at your local tehsil before submitting.",
+    exportTitleDl: "Choose download language",
+    exportTitlePrint: "Choose Print / PDF language",
+    exportSub: "Which language do you want for this application?",
+    exportHiSub: "Recommended for filing at UP tehsil offices",
+    exportEnSub: "English copy for reading and review",
+    cancelExport: "Cancel",
     back3: "← Back to explanation", resetAll: "↺ Start Over",
     lightboxTitle: "Khatauni Preview", closeLightbox: "✕ Close",
     footer: "Your documents aren't saved on our server. Please confirm details at your local tehsil before submitting.",
@@ -1446,6 +1512,7 @@ let selectedFile = null;
 let previewUrl = null;
 let serverState = "checking";
 let activeGlossKey = null;
+let pendingExportAction = null;
 const tr = key => I18N[lang][key];
 const statusMem = { status: null, verifyMsg: null, voiceStatus: null };
 
@@ -1536,6 +1603,7 @@ function applyLang(next, persist = true) {
     "letterHint": t.letterHint,
     "t-back-3": t.back3, "resetAll": t.resetAll,
     "t-lightbox-title": t.lightboxTitle, "closeLightbox": t.closeLightbox,
+    "exportSub": t.exportSub, "exportHiSub": t.exportHiSub, "exportEnSub": t.exportEnSub, "cancelExport": t.cancelExport,
     "t-footer-note": t.footer
   };
   for (const id in textMap) $(id).textContent = textMap[id];
@@ -1558,6 +1626,9 @@ function applyLang(next, persist = true) {
   }
   if (maxDone[3] || currentStep === 3) {
     renderExplanation(false);
+  }
+  if (!$("letterPaper").hidden) {
+    $("letterPaper").textContent = buildLetterText(lang);
   }
 }
 
@@ -2148,7 +2219,7 @@ function invalidateLetter() {
   }
 }
 
-function buildLetterText() {
+function buildLetterText(targetLang = lang) {
   const o = $("owner").value.trim();
   const f = $("father").value.trim();
   const k = $("khasra").value.trim();
@@ -2160,6 +2231,82 @@ function buildLetterText() {
   const addr = $("address").value.trim() || "________";
   const mob = $("mobile").value.trim() || "________";
   const dt = $("letterDate").value.trim() || "________";
+
+  if (targetLang === "en") {
+    if (correctionMode === "father") {
+      return `To,
+The Tehsildar,
+Tehsil ${th}, District ${d}
+
+Subject: Application for correction of Father/Husband Name spelling in Khatauni (Section 38, UP Revenue Code, 2006)
+
+Sir/Madam,
+Respectfully, it is submitted that in the Khatauni of village ${v}, for Khasra No. ${k}, area ${a} hectares (recorded owner: ${o}), the father/husband's name is recorded as "${f}", whereas the correct father/husband's name is "${n}".
+
+Therefore, it is requested that after verifying the revenue records and attached documents, the correct father/husband's name "${n}" be entered in the Khatauni.
+
+Enclosures:
+1. Copy of Khatauni
+2. Copy of ID proof / Family Register
+3. Other supporting documents (if any)
+
+Yours faithfully,
+Signature: ________________
+Name: ${o}
+Address: ${addr}
+Mobile: ${mob}
+Date: ${dt}`;
+    }
+
+    if (correctionMode === "area") {
+      const sqm = Math.round(Number(n) * 10000).toLocaleString("en-IN");
+      return `To,
+The Sub-Divisional Magistrate (SDM) / Tehsildar, (Please confirm the concerned officer at your tehsil)
+Tehsil ${th}, District ${d}
+
+Subject: Application for correction of Land Area in Khatauni (Section 38, UP Revenue Code, 2006)
+
+Sir/Madam,
+Respectfully, it is submitted that in the Khatauni of village ${v}, for Khasra No. ${k} (Owner: ${o}, Father/Husband: ${f}), the land area is recorded as "${a}" hectares, whereas as per records/map the correct area should be "${n}" hectares (approx. ${sqm} sq. m).
+
+Therefore, it is requested that after verifying the revenue records and conducting map verification/measurement (paimaish) if required, the correct area "${n}" hectares be recorded in the Khatauni.
+
+Enclosures:
+1. Copy of current Khatauni
+2. Copy of previous Khatauni / order / village map (if available)
+3. Copy of ID proof
+
+Yours faithfully,
+Signature: ________________
+Name: ${o}
+Address: ${addr}
+Mobile: ${mob}
+Date: ${dt}`;
+    }
+
+    return `To,
+The Tehsildar,
+Tehsil ${th}, District ${d}
+
+Subject: Application for correction of Owner Name spelling in Khatauni (Section 38, UP Revenue Code, 2006)
+
+Sir/Madam,
+Respectfully, it is submitted that in the Khatauni of village ${v}, for Khasra No. ${k}, area ${a} hectares, the owner's name is recorded as "${o}", whereas my/the owner's correct name is "${n}". The father/husband's name is ${f}.
+
+Therefore, it is requested that after verifying the revenue records and attached documents, the correct name "${n}" be entered in the Khatauni.
+
+Enclosures:
+1. Copy of Khatauni
+2. Copy of ID proof (Aadhaar, etc.)
+3. Other supporting documents (if any)
+
+Yours faithfully,
+Signature: ________________
+Name: ${n}
+Address: ${addr}
+Mobile: ${mob}
+Date: ${dt}`;
+  }
 
   if (correctionMode === "father") {
     return `सेवा में,
@@ -2245,7 +2392,7 @@ $("make").onclick = () => {
     return;
   }
   setStatus("voiceStatus", "", "");
-  $("letterPaper").textContent = buildLetterText();
+  $("letterPaper").textContent = buildLetterText(lang);
   $("letterPaper").hidden = false;
   $("letterHint").hidden = false;
   $("copyLetter").hidden = false;
@@ -2261,7 +2408,7 @@ $("make").onclick = () => {
 ["village", "tehsil", "district", "address", "mobile", "letterDate"].forEach(id => {
   $(id).addEventListener("input", () => {
     if (!$("letterPaper").hidden) {
-      $("letterPaper").textContent = buildLetterText();
+      $("letterPaper").textContent = buildLetterText(lang);
     }
   });
 });
@@ -2275,16 +2422,54 @@ $("copyLetter").onclick = async () => {
   }
 };
 
-$("downloadLetter").onclick = () => {
-  const blob = new Blob([$("letterPaper").textContent], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "BhoomiVaani_Section38_Application.txt";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+function openExportDialog(action) {
+  pendingExportAction = action;
+  $("exportTitle").textContent = action === "download" ? tr("exportTitleDl") : tr("exportTitlePrint");
+  $("exportSub").textContent = tr("exportSub");
+  $("exportHiSub").textContent = tr("exportHiSub");
+  $("exportEnSub").textContent = tr("exportEnSub");
+  $("cancelExport").textContent = tr("cancelExport");
+  $("exportDialog").showModal();
+}
 
-$("print").onclick = () => window.print();
+function runExport(chosenLang) {
+  const action = pendingExportAction;
+  pendingExportAction = null;
+  $("exportDialog").close();
+  const content = chosenLang === lang ? $("letterPaper").textContent : buildLetterText(chosenLang);
+
+  if (action === "download") {
+    const suffix = chosenLang === "hi" ? "HI" : "EN";
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `BhoomiVaani_Section38_Application_${suffix}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
+
+  if (action === "print") {
+    const original = $("letterPaper").textContent;
+    const swapped = chosenLang !== lang;
+    if (swapped) $("letterPaper").textContent = content;
+    const restore = () => {
+      if (swapped) $("letterPaper").textContent = original;
+    };
+    window.addEventListener("afterprint", restore, { once: true });
+    window.print();
+  }
+}
+
+$("downloadLetter").onclick = () => openExportDialog("download");
+$("print").onclick = () => openExportDialog("print");
+$("exportHi").onclick = () => runExport("hi");
+$("exportEn").onclick = () => runExport("en");
+$("closeExport").onclick = () => $("exportDialog").close();
+$("cancelExport").onclick = () => $("exportDialog").close();
+$("exportDialog").addEventListener("click", e => {
+  if (e.target === $("exportDialog")) $("exportDialog").close();
+});
 
 $("resetAll").onclick = () => {
   stopAudio();
