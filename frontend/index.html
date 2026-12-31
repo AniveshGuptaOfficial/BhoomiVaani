@@ -15,7 +15,7 @@
     --text-muted: #526356;
     --border: #d8e0d6;
     --primary: #1f5c34;
-    --primary-hover: #174627;
+    --primary-hover: #164226;
     --primary-soft: #e3f1e7;
     --accent: #c47616;
     --accent-soft: #fdefd8;
@@ -100,6 +100,13 @@
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+  }
+
+  @media (min-width: 720px) {
+    .topbar { flex-wrap: nowrap; }
+    .brand { min-width: 0; }
+    .brand > div { min-width: 0; }
+    .header-actions { flex-shrink: 0; }
   }
 
   .status-pill {
@@ -842,16 +849,18 @@
   }
 
   .letter-paper {
-    margin-top: 16px;
+    margin: 16px auto 0;
     background: #fffefb;
     border: 1px solid #d7d0be;
-    border-radius: 12px;
-    padding: 28px 26px;
+    border-radius: 8px;
+    padding: 20mm 18mm;
+    max-width: 210mm;
+    min-height: 297mm;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     font-size: 0.98rem;
     line-height: 1.85;
     box-shadow: var(--shadow-md);
-    min-height: 220px;
   }
 
   .letter-hint {
@@ -966,7 +975,7 @@
     .extra-fields-inner { grid-template-columns: 1fr; }
     .voice-row { grid-template-columns: 1fr; }
     .speed-group { margin-left: 0; }
-    .letter-paper { padding: 18px 16px; }
+    .letter-paper { padding: 18px 16px; min-height: 0; border-radius: 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -977,28 +986,38 @@
     }
   }
 
+  @page { size: A4; margin: 16mm 18mm; }
+
   @media print {
-    body { background: #fff !important; }
+    html, body { background: #fff !important; }
+    body { margin: 0; }
+    .wrap { max-width: none; padding: 0; margin: 0; }
     .wrap > *:not(#panel-4),
-    #panel-4 > *:not(#letterPaper) {
+    #panel-4 > *:not(#letterPaper),
+    .toast {
       display: none !important;
     }
-    .wrap { max-width: none; padding: 0; }
     #panel-4 {
       border: 0 !important;
+      border-radius: 0 !important;
       box-shadow: none !important;
       padding: 0 !important;
       margin: 0 !important;
+      animation: none !important;
       display: block !important;
     }
     #letterPaper {
       display: block !important;
       border: 0 !important;
+      border-radius: 0 !important;
       box-shadow: none !important;
-      padding: 16mm 18mm !important;
+      padding: 0 !important;
       margin: 0 !important;
-      font-size: 13pt !important;
-      line-height: 1.9 !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      background: #fff !important;
+      font-size: 12.5pt !important;
+      line-height: 1.85 !important;
     }
   }
 </style>
@@ -1024,16 +1043,16 @@
     <div class="header-actions">
       <span id="serverStatus" class="status-pill" aria-live="polite">
         <span class="status-dot"></span>
-        <span id="serverStatusText">सर्वर जाँच रहे हैं…</span>
+        <span id="serverStatusText">सर्वर जाग रहा है…</span>
       </span>
-      <div class="lang-switch" role="group" aria-label="Language switch">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="भाषा चुनें">
         <button type="button" class="lang-btn active" id="langHi" aria-pressed="true">हिन्दी</button>
         <button type="button" class="lang-btn" id="langEn" aria-pressed="false">English</button>
       </div>
     </div>
   </header>
 
-  <nav class="stepper" aria-label="Steps">
+  <nav class="stepper" id="stepperNav" aria-label="चरण">
     <button type="button" class="step-tab active" data-step="1" id="tab-1">
       <span class="step-num">1</span>
       <span class="step-label" id="t-step1">अपलोड</span>
@@ -1169,7 +1188,7 @@
 
     <div class="explain-box" id="explanation" aria-live="polite"></div>
 
-    <div class="glossary-pop" id="glossaryPop" hidden>
+    <div class="glossary-pop" id="glossaryPop" role="region" aria-live="polite" hidden>
       <div>
         <strong id="glossPopTitle"></strong>
         <div id="glossPopBody"></div>
@@ -1188,16 +1207,16 @@
       <button type="button" class="btn btn-outline" id="stopSpeak" hidden>
         <span id="t-stop-btn">⏹ रोकें</span>
       </button>
-      <div class="speed-group" role="group" aria-label="Speech speed">
+      <div class="speed-group" id="speedGroup" role="group" aria-label="Speech speed">
         <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
-        <button type="button" class="speed-btn active" data-rate="0.95">1x</button>
+        <button type="button" class="speed-btn active" data-rate="1">1x</button>
         <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
       </div>
     </div>
 
     <span class="disclaimer" id="t-disclaimer">⚠ यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।</span>
 
-    <details class="glossary-list" style="margin-top:16px;">
+    <details class="glossary-list" id="glossaryBox" style="margin-top:16px;">
       <summary style="cursor:pointer;font-weight:700;color:#1f5c34;padding:8px 2px;" id="t-gloss-toggle">📚 मुख्य राजस्व शब्दों की शब्दावली (Glossary)</summary>
       <div id="glossaryAccordion" class="glossary-list"></div>
     </details>
@@ -1217,7 +1236,7 @@
       </div>
     </div>
 
-    <div class="chips" role="group" aria-label="Correction types">
+    <div class="chips" id="modeChips" role="group" aria-label="Correction types">
       <button type="button" class="chip active" data-mode="owner" aria-pressed="true" id="t-chip-name">✓ नाम की वर्तनी सुधार</button>
       <button type="button" class="chip" data-mode="father" aria-pressed="false" id="t-chip-father">पिता/पति नाम सुधार</button>
       <button type="button" class="chip" data-mode="area" aria-pressed="false" id="t-chip-area">क्षेत्रफल सुधार</button>
@@ -1481,10 +1500,15 @@ const I18N = {
     toastLetterReady: "प्रार्थना पत्र तैयार है ✓",
     toastCopied: "कॉपी हो गया ✓",
     toastCopyFail: "कॉपी नहीं हो सका। कृपया पत्र चुनकर Ctrl+C दबाएँ।",
-    unitHa: "हे.", unitSqm: "वर्ग मी."
+    unitHa: "हे.", unitSqm: "वर्ग मी.",
+    ariaSteps: "चरण", ariaLangSwitch: "भाषा चुनें", ariaUpload: "खतौनी की फ़ोटो चुनें",
+    ariaSpeed: "आवाज़ की गति", ariaCorrectionTypes: "सुधार के प्रकार",
+    altPreview: "अपलोड की गई खतौनी की झलक", altThumb: "खतौनी का संदर्भ चित्र",
+    altLightbox: "बड़ा किया गया खतौनी पूर्वावलोकन", ariaLetter: "संपादन योग्य प्रार्थना पत्र प्रारूप",
+    ariaSpeakGloss: "परिभाषा सुनें", ariaCloseGloss: "परिभाषा बंद करें", ariaCloseExport: "बंद करें"
   },
   en: {
-    subtitle: "Understand your Khatauni, speak a correction, draft a formal application",
+    subtitle: "Read your Khatauni, speak a correction, draft an application",
     step1: "Upload", step2: "Verify", step3: "Explain", step4: "Draft Letter",
     uTitle: "1. Upload a Khatauni Photo",
     uSub: "Drop a scan or click the demo button to test live OCR without any file.",
@@ -1499,7 +1523,7 @@ const I18N = {
     zoomTip: "Click image to zoom in",
     lOwner: "Owner Name (खातेदार)", lFather: "Father / Husband Name",
     lKhasra: "Khasra / Plot No.", lArea: "Area (Hectares)",
-    phOwner: "e.g., मोहन लाल", phFather: "e.g., राम कुमार",
+    phOwner: "e.g., Mohan Lal", phFather: "e.g., Ram Kumar",
     phKhasra: "e.g., 841", phArea: "e.g., 1.0950",
     mSqm: "Square Meters (sq. m)", mAcre: "Acres (approx.)", mBigha: "UP Bigha (approx.)",
     back1: "← Back", explainBtn: "Looks right, explain it →",
@@ -1551,7 +1575,12 @@ const I18N = {
     toastLetterReady: "Application draft ready ✓",
     toastCopied: "Copied to clipboard ✓",
     toastCopyFail: "Could not copy. Select the letter and press Ctrl+C.",
-    unitHa: "ha", unitSqm: "sq. m"
+    unitHa: "ha", unitSqm: "sq. m",
+    ariaSteps: "Steps", ariaLangSwitch: "Language switch", ariaUpload: "Upload Khatauni image",
+    ariaSpeed: "Speech speed", ariaCorrectionTypes: "Correction types",
+    altPreview: "Uploaded Khatauni preview", altThumb: "Khatauni reference image",
+    altLightbox: "Zoomed Khatauni preview", ariaLetter: "Editable application draft",
+    ariaSpeakGloss: "Listen to definition", ariaCloseGloss: "Close definition", ariaCloseExport: "Close"
   }
 };
 
@@ -1574,7 +1603,7 @@ const isValidArea = v => {
 
 let lang = getSavedLang();
 let currentStep = 1;
-let speechRate = 0.95;
+let speechRate = 1;
 let selectedFile = null;
 let previewUrl = null;
 let serverState = "checking";
@@ -1611,7 +1640,7 @@ function reapplyStatusMessages() {
       continue;
     }
     if (entry.key === "modeWarn" && entry.arg) {
-      $(id).textContent = mText(MODE_META[entry.arg.m], entry.arg.field);
+      $(id).textContent = modeWarnText(entry.arg.m, entry.arg.field);
       continue;
     }
     const val = tr(entry.key);
@@ -1625,18 +1654,31 @@ function stopActiveMic() {
   }
 }
 
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+function renderStepper() {
+  for (let i = 1; i <= 4; i++) {
+    const tab = $("tab-" + i);
+    tab.classList.toggle("active", i === currentStep);
+    tab.classList.toggle("done", maxDone[i] && i !== currentStep);
+    tab.querySelector(".step-num").textContent = maxDone[i] && i !== currentStep ? "✓" : String(i);
+  }
+}
+
 function goStep(step) {
-  if (currentStep === 4 && step !== 4) stopActiveMic();
+  if (currentStep === 4 && step !== 4) {
+    stopActiveMic();
+    if (voiceHintMode && statusMem.voiceStatus && statusMem.voiceStatus.key === "voiceHint") {
+      setStatus("voiceStatus", "", "");
+    }
+  }
   if (currentStep === 3 && step !== 3) stopAudio();
   currentStep = step;
-  for (let i = 1; i <= 4; i++) {
-    $("panel-" + i).hidden = i !== step;
-    const tab = $("tab-" + i);
-    tab.classList.toggle("active", i === step);
-    tab.classList.toggle("done", maxDone[i] && i !== step);
-    tab.querySelector(".step-num").textContent = maxDone[i] && i !== step ? "✓" : String(i);
-  }
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  for (let i = 1; i <= 4; i++) $("panel-" + i).hidden = i !== step;
+  renderStepper();
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
 document.querySelectorAll(".step-tab").forEach(tab => {
@@ -1647,7 +1689,12 @@ document.querySelectorAll(".step-tab").forEach(tab => {
       ensureFieldsValid(true);
       return;
     }
-    if (s === 3) renderExplanation(false);
+    if (s === 3) {
+      renderExplanation(false);
+      maxDone[2] = true;
+      maxDone[3] = true;
+    }
+    if (s === 4) maxDone[2] = true;
     goStep(s);
   };
 });
@@ -1662,6 +1709,7 @@ function applyLang(next, persist = true) {
   if (persist) {
     try { localStorage.setItem("bhoomivaani_lang", lang); } catch {}
   }
+  stopActiveMic();
   stopAudio();
   $("langHi").classList.toggle("active", lang === "hi");
   $("langEn").classList.toggle("active", lang === "en");
@@ -1701,6 +1749,21 @@ function applyLang(next, persist = true) {
     address: t.phAddress, mobile: t.phMobile
   };
   for (const id in phMap) $(id).placeholder = phMap[id];
+  const attrMap = {
+    langSwitch: ["aria-label", t.ariaLangSwitch],
+    stepperNav: ["aria-label", t.ariaSteps],
+    file: ["aria-label", t.ariaUpload],
+    previewImg: ["alt", t.altPreview],
+    thumbImg: ["alt", t.altThumb],
+    lightboxImg: ["alt", t.altLightbox],
+    letterPaper: ["aria-label", t.ariaLetter],
+    speakGloss: ["aria-label", t.ariaSpeakGloss],
+    closeGloss: ["aria-label", t.ariaCloseGloss],
+    closeExport: ["aria-label", t.ariaCloseExport],
+    speedGroup: ["aria-label", t.ariaSpeed],
+    modeChips: ["aria-label", t.ariaCorrectionTypes]
+  };
+  for (const id in attrMap) $(id).setAttribute(attrMap[id][0], attrMap[id][1]);
   if (selectedFile && selectedFile.name === "demo_khatauni.png") {
     const kb = Math.max(1, Math.round(selectedFile.size / 1024));
     $("fileMeta").textContent = `${t.demoLabel} • ${kb} KB`;
@@ -1752,6 +1815,10 @@ async function pingHealth() {
   }
 }
 
+function glossaryTitle(entry) {
+  return lang === "hi" ? entry.title : entry.enTitle;
+}
+
 function renderGlossaryAccordion() {
   const container = $("glossaryAccordion");
   container.replaceChildren();
@@ -1759,16 +1826,42 @@ function renderGlossaryAccordion() {
     const d = document.createElement("details");
     d.className = "gloss-item";
     const s = document.createElement("summary");
-    s.textContent = entry.title;
+    s.textContent = glossaryTitle(entry);
     const p = document.createElement("p");
-    p.textContent = lang === "hi" ? entry.hi : `${entry.en} (${entry.hi})`;
+    p.textContent = lang === "hi" ? entry.hi : entry.en;
     d.append(s, p);
     container.append(d);
   });
 }
 
 // File selection & drag-and-drop
+const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+function isAllowedImageFile(file) {
+  if (!file) return false;
+  const okExt = /\.(png|jpe?g|webp)$/i.test(file.name || "");
+  const okType = ALLOWED_IMAGE_TYPES.includes((file.type || "").toLowerCase());
+  return okExt && (okType || !file.type);
+}
+
+function handlePickedFile(file) {
+  if (!file) return;
+  if (!isAllowedImageFile(file)) {
+    $("file").value = "";
+    setStatus("status", "error", tr("errImageType"), "errImageType");
+    return;
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    $("file").value = "";
+    setStatus("status", "error", tr("errTooLarge"), "errTooLarge");
+    return;
+  }
+  setPreview(file);
+}
+
 function setPreview(file, label) {
+  clearExtractedState();
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(file);
   selectedFile = file;
@@ -1786,7 +1879,7 @@ function setPreview(file, label) {
 
 $("file").onchange = () => {
   const f = $("file").files[0];
-  if (f) setPreview(f);
+  if (f) handlePickedFile(f);
 };
 
 const dz = $("dropzone");
@@ -1801,10 +1894,7 @@ const dz = $("dropzone");
 dz.addEventListener("drop", e => {
   const f = e.dataTransfer?.files?.[0];
   if (!f) return;
-  if (!f.type.startsWith("image/")) {
-    return setStatus("status", "error", tr("errImageType"), "errImageType");
-  }
-  setPreview(f);
+  handlePickedFile(f);
 });
 
 // Lightbox zoom
@@ -1890,11 +1980,11 @@ function clearExtractedState() {
   activeGlossKey = null;
   $("glossaryPop").hidden = true;
   $("explanation").replaceChildren();
-  plainExplanationText = "";
   setStatus("verifyMsg", "", "");
   setStatus("voiceStatus", "", "");
   invalidateLetter();
   for (let i = 1; i <= 4; i++) maxDone[i] = false;
+  renderStepper();
   updateFieldIndicators();
   updateConverter();
   updateDiff();
@@ -1917,7 +2007,8 @@ async function runUpload() {
   try {
     const res = await fetch("/upload", { method: "POST", body });
     if (!res.ok) {
-      const errKey = res.status === 413 ? "errTooLarge" : "errOcr";
+      const errByStatus = { 400: "errImageType", 413: "errTooLarge", 422: "errOcr" };
+      const errKey = errByStatus[res.status] || "errServer";
       setStatus("status", "error", tr(errKey), errKey);
       return;
     }
@@ -1940,8 +2031,14 @@ async function runUpload() {
 
 $("read").onclick = runUpload;
 $("tryDemo").onclick = async () => {
-  const demoFile = await generateDemoKhatauni();
-  setPreview(demoFile, tr("demoLabel"));
+  if ($("tryDemo").disabled || $("read").disabled) return;
+  $("tryDemo").disabled = true;
+  try {
+    const demoFile = await generateDemoKhatauni();
+    setPreview(demoFile, tr("demoLabel"));
+  } finally {
+    $("tryDemo").disabled = false;
+  }
   await runUpload();
 };
 
@@ -1975,7 +2072,10 @@ function updateConverter() {
     updateDiff();
     stopAudio();
     invalidateLetter();
+    maxDone[2] = false;
     maxDone[3] = false;
+    if (currentStep === 2) ensureFieldsValid(false);
+    renderStepper();
   });
 });
 
@@ -1994,7 +2094,7 @@ function addText(parent, str) { parent.append(document.createTextNode(str)); }
 function showGlossaryPop(key) {
   const g = GLOSSARY[key];
   activeGlossKey = key;
-  $("glossPopTitle").textContent = g.title;
+  $("glossPopTitle").textContent = glossaryTitle(g);
   $("glossPopBody").textContent = lang === "hi" ? g.hi : g.en;
   $("glossaryPop").hidden = false;
 }
@@ -2008,7 +2108,20 @@ function addTerm(parent, key) {
   parent.append(b);
 }
 
-let plainExplanationText = "";
+function buildSpeechText() {
+  const base = normText($("explanation").textContent);
+  if (!base) return "";
+  if (lang === "en") {
+    return (
+      base
+        .replace(/Father\/Husband:/g, "recorded under Father or Husband:")
+        .replace(/Khasra No\./g, "Khasra Number")
+        .replace(/sq\.\s*m\b/g, "square meters") +
+      " This is only an informational aid, not legal advice."
+    );
+  }
+  return base + " यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।";
+}
 
 function renderExplanation(markComplete = true) {
   const [o, f, k, a] = ["owner", "father", "khasra", "area"].map(id => $(id).value.trim());
@@ -2030,9 +2143,6 @@ function renderExplanation(markComplete = true) {
     addText(box, `, यानी लगभग ${sqm} वर्ग मीटर (करीब ${acres} एकड़) है। अगर कोई गलती हो तो आप `);
     addTerm(box, "sec38");
     addText(box, " के अंतर्गत सुधार प्रार्थना पत्र बना सकते हैं।");
-
-    plainExplanationText =
-      normText(box.textContent) + " यह केवल समझने में सहायता के लिए है, कानूनी सलाह नहीं।";
   } else {
     const oEn = formatNameForLang(o);
     const fEn = formatNameForLang(f);
@@ -2047,13 +2157,6 @@ function renderExplanation(markComplete = true) {
     addText(box, `, which is approximately ${sqm} sq. m (about ${acres} acres). If anything looks wrong, you can draft a correction request under `);
     addTerm(box, "sec38");
     addText(box, ".");
-
-    plainExplanationText =
-      normText(box.textContent)
-        .replace(/Father\/Husband:/g, "recorded under Father or Husband:")
-        .replace(/Khasra No\./g, "Khasra Number")
-        .replace(/sq\.\s*m\b/g, "square meters") +
-      " This is only an informational aid, not legal advice.";
   }
   if (markComplete) {
     maxDone[2] = true;
@@ -2109,16 +2212,16 @@ const DEVA_CONS = {
   "ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"gh","ज़":"z","ड़":"r","ढ़":"rh","फ़":"f","ळ":"l"
 };
 const DEVA_VOWELS = {
-  "अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au"
+  "अ":"a","आ":"a","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au"
 };
 const DEVA_MATRAS = {
-  "ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","्":""
+  "ा":"a","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","्":""
 };
 const DEVA_MISC = { "ं":"n", "ँ":"n", "ः":"h", "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
 
 const COMMON_HINDI_WORDS = {
   "मोहन": "Mohan", "लाल": "Lal", "राम": "Ram", "कुमार": "Kumar", "सिंह": "Singh",
-  "मोहनलाल": "Mohanlal", "रामकुमार": "Ramkumar",
+  "मोहनलाल": "Mohanlal", "रामकुमार": "Ramkumar", "रामलाल": "Ramlal",
   "देवी": "Devi", "प्रसाद": "Prasad", "श्याम": "Shyam", "गीता": "Geeta",
   "सुनीता": "Sunita", "कमला": "Kamla", "विनोद": "Vinod", "रमेश": "Ramesh",
   "सुरेश": "Suresh", "सीता": "Sita", "राजेश": "Rajesh", "महेश": "Mahesh",
@@ -2126,7 +2229,22 @@ const COMMON_HINDI_WORDS = {
   "अजय": "Ajay", "राकेश": "Rakesh", "राधा": "Radha", "सीमा": "Seema",
   "रेखा": "Rekha", "पूजा": "Pooja", "यादव": "Yadav", "शर्मा": "Sharma",
   "वर्मा": "Verma", "गुप्ता": "Gupta", "मिश्रा": "Mishra", "तिवारी": "Tiwari",
-  "पांडेय": "Pandey", "शुक्ला": "Shukla", "चौहान": "Chauhan", "पटेल": "Patel"
+  "पांडेय": "Pandey", "शुक्ला": "Shukla", "चौहान": "Chauhan", "पटेल": "Patel",
+  "राज": "Raj", "भारत": "Bharat", "गोपाल": "Gopal", "हरि": "Hari", "हरी": "Hari",
+  "कृष्ण": "Krishna", "शिव": "Shiv", "पार्वती": "Parvati", "लक्ष्मी": "Lakshmi",
+  "दुर्गा": "Durga", "अमित": "Amit", "सुमित": "Sumit", "रोहित": "Rohit",
+  "मनोज": "Manoj", "पवन": "Pawan", "नरेश": "Naresh", "मुकेश": "Mukesh",
+  "दीपक": "Deepak", "सचिन": "Sachin", "अरुण": "Arun", "किशन": "Kishan",
+  "राजू": "Raju", "चंद्र": "Chandra", "महेंद्र": "Mahendra", "महेन्द्र": "Mahendra",
+  "जितेंद्र": "Jitendra", "देवेंद्र": "Devendra", "रविंद्र": "Ravindra",
+  "सुरेंद्र": "Surendra", "नरेंद्र": "Narendra", "वीरेंद्र": "Virendra",
+  "राजेंद्र": "Rajendra", "ब्रजेश": "Brijesh", "प्रकाश": "Prakash",
+  "जय": "Jai", "अजीत": "Ajit", "रंजीत": "Ranjit", "रानी": "Rani",
+  "कुमारी": "Kumari", "बाला": "Bala", "मौर्य": "Maurya", "चौबे": "Chaubey",
+  "दुबे": "Dubey", "पाण्डेय": "Pandey", "पांडे": "Pande", "त्रिपाठी": "Tripathi",
+  "शुक्ल": "Shukla", "दीक्षित": "Dixit", "अवस्थी": "Awasthi", "बाजपेई": "Bajpai",
+  "खान": "Khan", "अंसारी": "Ansari", "प्रजापति": "Prajapati", "कुशवाहा": "Kushwaha",
+  "शाक्य": "Shakya", "राठौर": "Rathore", "सोनकर": "Sonkar", "भारती": "Bharti"
 };
 
 function devanagariToRoman(str) {
@@ -2209,7 +2327,11 @@ function speakText(text, withEq = true) {
   next();
 }
 
-$("speak").onclick = () => speakText(plainExplanationText, true);
+$("speak").onclick = () => {
+  const text = buildSpeechText();
+  if (!text) return;
+  speakText(text, true);
+};
 
 $("speakGloss").onclick = () => {
   if (!activeGlossKey) return;
@@ -2256,9 +2378,9 @@ const MODE_META = {
     hiLabel: "सही खातेदार नाम (जैसा आधार / पहचान पत्र में है)",
     enLabel: "Correct Owner Name (as on ID proof)",
     hiPlaceholder: "जैसे: मोहनलाल",
-    enPlaceholder: "e.g., मोहनलाल",
+    enPlaceholder: "e.g., Mohanlal",
     hiVoiceHint: "बोलें: जैसे \"मोहनलाल\" या \"रमेश कुमार\"",
-    enVoiceHint: "Speak in Hindi, e.g., \"मोहनलाल\"",
+    enVoiceHint: "Speak in Hindi, e.g., \"Mohanlal\" or \"Ramesh Kumar\"",
     inputmode: "text",
     hiEmptyWarn: "पहले सही खातेदार नाम लिखें या बोलकर भरें।",
     enEmptyWarn: "Please enter or speak the correct owner name first.",
@@ -2271,9 +2393,9 @@ const MODE_META = {
     hiLabel: "सही पिता / पति का नाम (जैसा पहचान पत्र में है)",
     enLabel: "Correct Father / Husband Name (as on ID proof)",
     hiPlaceholder: "जैसे: रामकुमार",
-    enPlaceholder: "e.g., रामकुमार",
+    enPlaceholder: "e.g., Ramkumar",
     hiVoiceHint: "बोलें: जैसे \"रामकुमार\"",
-    enVoiceHint: "Speak in Hindi, e.g., \"रामकुमार\"",
+    enVoiceHint: "Speak in Hindi, e.g., \"Ramkumar\"",
     inputmode: "text",
     hiEmptyWarn: "पहले सही पिता/पति का नाम लिखें या बोलकर भरें।",
     enEmptyWarn: "Please enter or speak the correct father/husband name first.",
@@ -2299,6 +2421,13 @@ const MODE_META = {
   }
 };
 const mText = (meta, field) => meta[lang === "hi" ? `hi${field}` : `en${field}`];
+
+function modeWarnText(m, field) {
+  const meta = MODE_META[m];
+  const base = mText(meta, field);
+  if (m === "area" && field !== "FarWarn") return `${base} ${mText(meta, "FarWarn")}`;
+  return base;
+}
 
 function syncCorrectionModeUI() {
   const t = I18N[lang];
@@ -2367,9 +2496,9 @@ function updateDiffForMode(m) {
       ? `${newV} ${tr("unitHa")} (≈ ${Math.round(Number(newV) * 10000).toLocaleString("en-IN")} ${tr("unitSqm")})`
       : newV;
     if (!newValid) {
-      warnEl.textContent = mText(meta, "EmptyWarn");
+      warnEl.textContent = modeWarnText(m, "EmptyWarn");
     } else if (oldValid && Number(oldV) === Number(newV)) {
-      warnEl.textContent = mText(meta, "SameWarn");
+      warnEl.textContent = modeWarnText(m, "SameWarn");
     } else {
       warnEl.textContent = mText(meta, "FarWarn");
     }
@@ -2399,6 +2528,9 @@ MODES.forEach(m => {
   });
 });
 
+const DEVA_DIGITS = "०१२३४५६७८९";
+const normalizeSpokenDigits = s => String(s).replace(/[०-९]/g, d => String(DEVA_DIGITS.indexOf(d)));
+
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!Recognition) {
   MODES.forEach(m => { $("mic-" + m).hidden = true; });
@@ -2408,48 +2540,84 @@ if (!Recognition) {
     $("mic-" + m).onclick = () => {
       if (activeRec) {
         const same = activeMicMode === m;
-        activeRec.stop();
+        const prev = activeRec;
+        const prevMode = activeMicMode;
+        activeRec = null;
+        activeMicMode = null;
+        try { prev.stop(); } catch {}
+        if (prevMode) {
+          $("mic-" + prevMode).classList.remove("listening");
+          $("mic-" + prevMode).textContent = tr("micBtn");
+        }
         if (same) return;
       }
+      setStatus("voiceStatus", "", "");
       const r = new Recognition();
       activeRec = r;
       activeMicMode = m;
       r.lang = "hi-IN";
       r.interimResults = false;
-      $("mic-" + m).classList.add("listening");
-      $("mic-" + m).textContent = tr("listening");
+      r.continuous = false;
+      r.maxAlternatives = 1;
+      const btn = $("mic-" + m);
+      btn.classList.add("listening");
+      btn.textContent = tr("listening");
       voiceHintMode = m;
       setStatus("voiceStatus", "info", mText(MODE_META[m], "VoiceHint"), "voiceHint");
       r.onresult = e => {
-        let spoken = e.results[0][0].transcript.replace(/[।,]$/, "").trim();
-        spoken = m === "area" ? spoken.replace(/\s+/g, "").replace(/\.$/, "") : spoken.replace(/\.$/, "");
+        if (activeRec !== r) return;
+        const raw = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+        let spoken = normalizeSpokenDigits(raw).replace(/^[\s"'“”]+|[\s"'“”]+$/g, "");
+        spoken = m === "area"
+          ? spoken.replace(/[।,\s]+/g, "").replace(/\.+$/, "")
+          : spoken.replace(/[।,.]+$/, "").trim();
+        if (!spoken) {
+          setStatus("voiceStatus", "warn", tr("errVoice"), "errVoice");
+          return;
+        }
         $("new-" + m).value = spoken;
         updateDiffForMode(m);
         invalidateLetter();
         setStatus("voiceStatus", "info", tr("msgHeard")(spoken), "msgHeard", spoken);
       };
       r.onerror = e => {
+        if (activeRec !== r) return;
         if (e && e.error === "aborted") return;
         setStatus("voiceStatus", "warn", tr("errVoice"), "errVoice");
       };
       r.onend = () => {
-        if (activeMicMode === m) {
+        if (activeRec === r) {
           activeRec = null;
           activeMicMode = null;
         }
-        $("mic-" + m).classList.remove("listening");
-        $("mic-" + m).textContent = tr("micBtn");
+        btn.classList.remove("listening");
+        btn.textContent = tr("micBtn");
       };
-      r.start();
+      try {
+        r.start();
+      } catch {
+        if (activeRec === r) {
+          activeRec = null;
+          activeMicMode = null;
+        }
+        btn.classList.remove("listening");
+        btn.textContent = tr("micBtn");
+        if (voiceHintMode === m) voiceHintMode = null;
+        setStatus("voiceStatus", "warn", tr("errVoice"), "errVoice");
+      }
     };
   });
 }
 
 // Default today's date in DD/MM/YYYY
-const today = new Date();
-$("letterDate").value = `${String(today.getDate()).padStart(2, "0")}/${String(today.getMonth() + 1).padStart(2, "0")}/${today.getFullYear()}`;
+function todayDDMMYYYY() {
+  const d = new Date();
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+}
+$("letterDate").value = todayDDMMYYYY();
 
 function invalidateLetter() {
+  maxDone[4] = false;
   if (!$("letterPaper").hidden) {
     $("letterPaper").hidden = true;
     $("letterHint").hidden = true;
@@ -2457,6 +2625,7 @@ function invalidateLetter() {
     $("downloadLetter").hidden = true;
     $("print").hidden = true;
   }
+  if ($("tab-4") && currentStep !== 4) renderStepper();
 }
 
 function buildLetterText(targetLang = lang) {
@@ -2620,7 +2789,7 @@ Tehsil ${th}, District ${d}
 Subject: Application for correction of Owner Name spelling in Khatauni (Section 38, UP Revenue Code, 2006)
 
 Sir/Madam,
-Respectfully, it is submitted that in the Khatauni of village ${v}, for Khasra No. ${k}, area ${a} hectares, the owner's name is recorded as "${o}", whereas my/the owner's correct name is "${n}". The father/husband's name is ${f}.
+Respectfully, it is submitted that in the Khatauni of village ${v}, for Khasra No. ${k}, area ${a} hectares, the owner's name is recorded as "${o}", whereas the correct name is "${n}". The father/husband's name is recorded as "${f}".
 
 Therefore, it is requested that after verifying the revenue records and attached documents, the correct name "${n}" be entered in the Khatauni.
 
@@ -2719,7 +2888,7 @@ $("make").onclick = () => {
     const oldVal = $(m).value.trim();
     const val = $("new-" + m).value.trim();
     if (!val || (m === "area" && !isValidArea(val))) {
-      setStatus("voiceStatus", "warn", mText(MODE_META[m], "EmptyWarn"), "modeWarn", { m, field: "EmptyWarn" });
+      setStatus("voiceStatus", "warn", modeWarnText(m, "EmptyWarn"), "modeWarn", { m, field: "EmptyWarn" });
       $("new-" + m).focus();
       return;
     }
@@ -2727,7 +2896,7 @@ $("make").onclick = () => {
       ? (isValidArea(oldVal) && Number(oldVal) === Number(val))
       : (normText(oldVal) === normText(val));
     if (isSame) {
-      setStatus("voiceStatus", "warn", mText(MODE_META[m], "SameWarn"), "modeWarn", { m, field: "SameWarn" });
+      setStatus("voiceStatus", "warn", modeWarnText(m, "SameWarn"), "modeWarn", { m, field: "SameWarn" });
       $("new-" + m).focus();
       return;
     }
@@ -2742,7 +2911,7 @@ $("make").onclick = () => {
   maxDone[4] = true;
   updateDiff();
   showToast(tr("toastLetterReady"));
-  $("letterPaper").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("letterPaper").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
 };
 
 // Live-update optional fields if letter is already visible
@@ -2764,6 +2933,7 @@ $("copyLetter").onclick = async () => {
 };
 
 function openExportDialog(action) {
+  if ($("exportDialog").open) return;
   pendingExportAction = action;
   $("exportTitle").textContent = action === "download" ? tr("exportTitleDl") : tr("exportTitlePrint");
   $("exportSub").textContent = tr("exportSub");
@@ -2804,20 +2974,40 @@ function runExport(chosenLang) {
 
 $("downloadLetter").onclick = () => openExportDialog("download");
 $("print").onclick = () => openExportDialog("print");
+function closeExportDialog() {
+  pendingExportAction = null;
+  if ($("exportDialog").open) $("exportDialog").close();
+}
+
 $("exportHi").onclick = () => runExport("hi");
 $("exportEn").onclick = () => runExport("en");
-$("closeExport").onclick = () => $("exportDialog").close();
-$("cancelExport").onclick = () => $("exportDialog").close();
+$("closeExport").onclick = closeExportDialog;
+$("cancelExport").onclick = closeExportDialog;
 $("exportDialog").addEventListener("close", () => {
-  pendingExportAction = null;
+  if (!$("exportDialog").open) pendingExportAction = null;
 });
 $("exportDialog").addEventListener("click", e => {
-  if (e.target === $("exportDialog")) $("exportDialog").close();
+  if (e.target === $("exportDialog")) closeExportDialog();
 });
 
 $("resetAll").onclick = () => {
   clearExtractedState();
   ["village", "tehsil", "district", "address", "mobile"].forEach(id => $(id).value = "");
+  $("letterDate").value = todayDDMMYYYY();
+  $("extraDetails").open = false;
+  $("glossaryBox").open = false;
+  speechRate = 1;
+  document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b.dataset.rate === "1"));
+  if (activeRec) {
+    const prev = activeRec;
+    activeRec = null;
+    activeMicMode = null;
+    try { prev.stop(); } catch {}
+  }
+  MODES.forEach(m => {
+    $("mic-" + m).classList.remove("listening");
+    $("mic-" + m).textContent = tr("micBtn");
+  });
   selectedModes.clear();
   selectedModes.add("owner");
   syncCorrectionModeUI();
@@ -2825,11 +3015,20 @@ $("resetAll").onclick = () => {
   selectedFile = null;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = null;
+  ["previewImg", "thumbImg", "lightboxImg"].forEach(id => $(id).removeAttribute("src"));
+  $("fileMeta").textContent = "";
   $("previewBox").hidden = true;
   $("previewMeta").hidden = true;
   $("thumbWrap").hidden = true;
   $("fieldsCol").style.gridColumn = "1 / -1";
+  $("read").disabled = false;
+  $("tryDemo").disabled = false;
+  $("previewBox").classList.remove("scanning");
+  if ($("lightbox").open) $("lightbox").close();
+  closeExportDialog();
+  $("letterPaper").textContent = "";
   setStatus("status", "", "");
+  setStatus("verifyMsg", "", "");
   goStep(1);
 };
 
