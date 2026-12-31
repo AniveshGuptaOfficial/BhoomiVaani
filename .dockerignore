@@ -6,5 +6,6 @@ backend/venv/
 *.py[cod]
 .env
 .vscode/
+*.pptx
 README.md
 render.yaml

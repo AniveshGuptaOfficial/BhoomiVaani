@@ -2,6 +2,7 @@ services:
   - type: web
     name: bhoomivaani
     runtime: docker
+    region: singapore
     plan: free
     healthCheckPath: /health
     autoDeploy: true
